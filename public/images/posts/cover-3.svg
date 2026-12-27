@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="海边电车与晚霞天空">
+  <defs>
+    <linearGradient id="c3sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#587BA6"/>
+      <stop offset="56%" stop-color="#9BB6D3"/>
+      <stop offset="100%" stop-color="#F1D5BD"/>
+    </linearGradient>
+    <linearGradient id="c3sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A6BFD7"/>
+      <stop offset="100%" stop-color="#6081A6"/>
+    </linearGradient>
+    <filter id="c3blur"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#c3sky)"/>
+  <g filter="url(#c3blur)" fill="#FFF5EB" opacity="0.78">
+    <ellipse cx="210" cy="148" rx="150" ry="34"/>
+    <ellipse cx="590" cy="126" rx="170" ry="42"/>
+    <ellipse cx="440" cy="224" rx="220" ry="26" fill="#FBE1C8"/>
+  </g>
+  <rect x="0" y="308" width="800" height="192" fill="url(#c3sea)"/>
+  <!-- Shimmering wave highlights -->
+  <g fill="#FFF2E0" opacity="0.45">
+    <rect x="460" y="324" width="120" height="3" rx="1.5"/>
+    <rect x="488" y="340" width="86" height="3" rx="1.5"/>
+    <rect x="444" y="358" width="136" height="2.5" rx="1.2"/>
+  </g>
+  <!-- Coastal seawall & railway -->
+  <rect x="0" y="388" width="800" height="112" fill="#3B4F69"/>
+  <rect x="0" y="384" width="800" height="10" fill="#D4DBE4"/>
+  <!-- Minimalist Japanese coastal train -->
+  <g transform="translate(150, 316)">
+    <rect x="0" y="0" width="380" height="68" rx="10" fill="#F5F7FA"/>
+    <rect x="0" y="42" width="380" height="14" fill="#4A6FA5"/>
+    <rect x="24" y="14" width="52" height="22" rx="4" fill="#6F8FAF" opacity="0.8"/>
+    <rect x="92" y="14" width="66" height="22" rx="4" fill="#6F8FAF" opacity="0.8"/>
+    <rect x="174" y="14" width="66" height="22" rx="4" fill="#6F8FAF" opacity="0.8"/>
+    <rect x="256" y="14" width="66" height="22" rx="4" fill="#6F8FAF" opacity="0.8"/>
+    <rect x="336" y="14" width="28" height="22" rx="4" fill="#FDE0A6" opacity="0.85"/>
+  </g>
+  <!-- Utility poles & wires -->
+  <g stroke="#29384D" stroke-width="2.5" opacity="0.55">
+    <line x1="94" y1="220" x2="94" y2="410"/>
+    <line x1="684" y1="220" x2="684" y2="410"/>
+    <path d="M0 242 Q390 278 800 242" fill="none" stroke-width="1.2"/>
+  </g>
+</svg>

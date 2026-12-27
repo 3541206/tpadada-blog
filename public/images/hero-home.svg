@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="暮色海边小镇水彩风景">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#4A658A"/>
+      <stop offset="32%" stop-color="#6E89AC"/>
+      <stop offset="60%" stop-color="#B9A7B2"/>
+      <stop offset="82%" stop-color="#E6C3AF"/>
+      <stop offset="100%" stop-color="#F2D7B9"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9B7BE"/>
+      <stop offset="35%" stop-color="#879CB5"/>
+      <stop offset="100%" stop-color="#4F6887"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="56%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#FFF2D6" stop-opacity="0.88"/>
+      <stop offset="50%" stop-color="#F3C7A7" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#F3C7A7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B7E9A"/>
+      <stop offset="100%" stop-color="#4D5F7A"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3C4E67"/>
+      <stop offset="100%" stop-color="#263347"/>
+    </linearGradient>
+    <filter id="cloudBlur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="paper" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="11" result="noise"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.035 0"/>
+    </filter>
+  </defs>
+
+  <!-- Sky base + twilight glow -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+
+  <!-- Layered pastel watercolor clouds (upper sky kept airy for white text) -->
+  <g filter="url(#cloudBlur)" opacity="0.72">
+    <ellipse cx="220" cy="230" rx="260" ry="52" fill="#F6E6D9"/>
+    <ellipse cx="380" cy="260" rx="190" ry="38" fill="#E8C7BD"/>
+    <ellipse cx="1320" cy="210" rx="280" ry="58" fill="#F8E7D8"/>
+    <ellipse cx="1140" cy="255" rx="210" ry="42" fill="#E2C3BC"/>
+    <ellipse cx="830" cy="430" rx="340" ry="44" fill="#F9DFC7" opacity="0.75"/>
+    <ellipse cx="480" cy="465" rx="230" ry="32" fill="#ECC9B8" opacity="0.7"/>
+    <ellipse cx="1220" cy="450" rx="260" ry="36" fill="#EFCBB8" opacity="0.72"/>
+  </g>
+
+  <!-- Delicate crisp sunlit cloud rims -->
+  <g opacity="0.42">
+    <path d="M80 245 Q220 205 380 238 Q480 250 560 278 L80 278 Z" fill="#FFF4E6"/>
+    <path d="M1040 248 Q1210 188 1410 218 Q1510 232 1580 255 L1040 262 Z" fill="#FFF1E2"/>
+  </g>
+
+  <!-- Subtle distant birds -->
+  <g stroke="#415570" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5">
+    <path d="M980 315 Q988 308 996 315 Q1004 308 1012 315"/>
+    <path d="M1032 336 Q1038 331 1044 336 Q1050 331 1056 336"/>
+    <path d="M944 342 Q949 338 954 342 Q959 338 964 342"/>
+  </g>
+
+  <!-- Calm sea horizon -->
+  <rect x="0" y="592" width="1600" height="308" fill="url(#sea)"/>
+  <!-- Shimmering sunset water reflection -->
+  <g fill="#FDE6C9" opacity="0.52">
+    <rect x="780" y="606" width="220" height="4" rx="2"/>
+    <rect x="815" y="620" width="160" height="3.5" rx="2" opacity="0.8"/>
+    <rect x="760" y="636" width="250" height="3" rx="1.5" opacity="0.65"/>
+    <rect x="830" y="654" width="140" height="3" rx="1.5" opacity="0.5"/>
+    <rect x="795" y="674" width="190" height="2.5" rx="1.2" opacity="0.4"/>
+    <rect x="850" y="698" width="105" height="2.5" rx="1.2" opacity="0.32"/>
+  </g>
+
+  <!-- Distant coastal mountain headland -->
+  <path d="M0 594 Q170 535 360 558 Q540 578 700 594 Z" fill="url(#hillFar)" opacity="0.72"/>
+  <path d="M920 594 Q1120 518 1340 536 Q1480 548 1600 508 L1600 594 Z" fill="url(#hillFar)" opacity="0.84"/>
+
+  <!-- Midground coastal slopes -->
+  <path d="M0 648 Q160 606 340 642 Q490 672 620 742 L0 742 Z" fill="#465A76" opacity="0.88"/>
+  <path d="M1040 720 Q1240 618 1440 598 Q1530 590 1600 576 L1600 760 L1040 760 Z" fill="#3E506A" opacity="0.92"/>
+
+  <!-- Coastal village houses on right hillside -->
+  <g fill="#2C3B50">
+    <polygon points="1170,668 1214,644 1258,668 1258,716 1170,716"/>
+    <polygon points="1272,648 1326,620 1380,648 1380,712 1272,712"/>
+    <polygon points="1396,632 1446,606 1496,632 1496,704 1396,704"/>
+    <polygon points="1508,618 1560,592 1600,614 1600,700 1508,700"/>
+    <!-- Left village roofs -->
+    <polygon points="94,658 146,630 198,658 198,722 94,722"/>
+    <polygon points="214,674 262,650 310,674 310,730 214,730"/>
+  </g>
+
+  <!-- Warm glowing evening windows -->
+  <g fill="#FDE0A6">
+    <rect x="1194" y="680" width="12" height="14" rx="1.5"/>
+    <rect x="1220" y="680" width="12" height="14" rx="1.5"/>
+    <rect x="1296" y="662" width="14" height="16" rx="1.5"/>
+    <rect x="1322" y="662" width="14" height="16" rx="1.5"/>
+    <rect x="1420" y="646" width="14" height="16" rx="1.5"/>
+    <rect x="1450" y="646" width="14" height="16" rx="1.5"/>
+    <rect x="1534" y="636" width="14" height="16" rx="1.5"/>
+    <rect x="124" y="672" width="14" height="16" rx="1.5"/>
+    <rect x="152" y="672" width="14" height="16" rx="1.5"/>
+    <rect x="246" y="688" width="12" height="14" rx="1.5"/>
+  </g>
+  <g fill="#FBD38D" filter="url(#softGlow)" opacity="0.55">
+    <circle cx="1212" cy="688" r="16"/>
+    <circle cx="1316" cy="670" r="20"/>
+    <circle cx="1440" cy="654" r="20"/>
+    <circle cx="145" cy="680" r="18"/>
+  </g>
+
+  <!-- Foreground dark coastal greenery & subtle utility wire -->
+  <path d="M0 732 Q240 692 490 778 Q620 822 720 900 L0 900 Z" fill="url(#hillNear)"/>
+  <path d="M980 900 Q1160 760 1380 718 Q1500 696 1600 680 L1600 900 Z" fill="url(#hillNear)"/>
+  <g stroke="#243144" stroke-width="1.6" fill="none" opacity="0.5">
+    <line x1="290" y1="600" x2="290" y2="780"/>
+    <line x1="274" y1="616" x2="306" y2="616"/>
+    <path d="M0 572 Q145 618 290 616 Q560 685 880 710" stroke-width="1"/>
+  </g>
+
+  <!-- Paper grain overlay -->
+  <rect width="1600" height="900" filter="url(#paper)"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="葬送的芙莉莲 海报">
+  <defs>
+    <linearGradient id="a1bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#3E5C84"/>
+      <stop offset="48%" stop-color="#7FA2C4"/>
+      <stop offset="85%" stop-color="#DCE7EF"/>
+      <stop offset="100%" stop-color="#B9D0BA"/>
+    </linearGradient>
+    <radialGradient id="a1moon" cx="68%" cy="22%" r="34%">
+      <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFFDF7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#a1bg)"/>
+  <rect width="400" height="600" fill="url(#a1moon)"/>
+  <circle cx="272" cy="130" r="36" fill="#FFFDF4" opacity="0.88"/>
+  <!-- Falling blue moonweed petals -->
+  <g fill="#B8D8FA" opacity="0.8">
+    <ellipse cx="110" cy="210" rx="8" ry="4" transform="rotate(-24 110 210)"/>
+    <ellipse cx="164" cy="264" rx="7" ry="3.5" transform="rotate(18 164 264)"/>
+    <ellipse cx="294" cy="240" rx="9" ry="4" transform="rotate(-14 294 240)"/>
+    <ellipse cx="242" cy="316" rx="7" ry="3.5" transform="rotate(28 242 316)"/>
+    <ellipse cx="96" cy="340" rx="6" ry="3" transform="rotate(-30 96 340)"/>
+  </g>
+  <!-- Meadow hill + traveler staff silhouette -->
+  <path d="M0 446 Q120 392 250 424 Q340 444 400 416 L400 600 L0 600 Z" fill="#5D7D69" opacity="0.58"/>
+  <path d="M0 486 Q160 448 400 492 L400 600 L0 600 Z" fill="#324B5B" opacity="0.72"/>
+  <rect x="22" y="22" width="356" height="556" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.4"/>
+  <text x="48" y="74" font-family="Georgia, serif" font-size="12" letter-spacing="3" fill="#EEF4FA" opacity="0.9">FRIEREN · ANIME</text>
+  <text x="48" y="514" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="32" font-weight="600" fill="#FFFFFF" letter-spacing="3">葬送的芙莉莲</text>
+  <text x="48" y="546" font-family="Georgia, serif" font-size="13" fill="#DCE8F4" opacity="0.9">Beyond Journey's End</text>
+</svg>

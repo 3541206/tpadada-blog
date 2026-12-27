@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="帕特森 海报">
+  <defs>
+    <linearGradient id="mv3" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#273449"/>
+      <stop offset="55%" stop-color="#3C4F6B"/>
+      <stop offset="100%" stop-color="#6B7E96"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#mv3)"/>
+  <rect x="24" y="24" width="352" height="552" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <!-- Minimalist notebook & bus line motif -->
+  <rect x="86" y="136" width="228" height="164" rx="8" fill="#F8FAFC" fill-opacity="0.12" stroke="#F8FAFC" stroke-opacity="0.28"/>
+  <line x1="112" y1="176" x2="264" y2="176" stroke="#F8FAFC" stroke-opacity="0.45" stroke-width="2"/>
+  <line x1="112" y1="208" x2="236" y2="208" stroke="#F8FAFC" stroke-opacity="0.32" stroke-width="2"/>
+  <line x1="112" y1="240" x2="278" y2="240" stroke="#F8FAFC" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="294" cy="272" r="10" fill="#F3D5A5" opacity="0.82"/>
+  <text x="56" y="78" font-family="Georgia, serif" font-size="13" letter-spacing="4" fill="#CBD5E1">JIM JARMUSCH · FILM</text>
+  <text x="56" y="424" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="40" font-weight="600" fill="#F8FAFC" letter-spacing="6">帕特森</text>
+  <text x="56" y="460" font-family="Georgia, serif" font-size="16" letter-spacing="2" fill="#CBD5E1" opacity="0.85">PATERSON</text>
+  <text x="56" y="534" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#CBD5E1" opacity="0.75">电影 · 想看清单</text>
+</svg>

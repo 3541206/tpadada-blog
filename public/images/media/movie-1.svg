@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="海街日记 海报">
+  <defs>
+    <linearGradient id="m1bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87AFCF"/>
+      <stop offset="52%" stop-color="#C8DEED"/>
+      <stop offset="100%" stop-color="#F2E6D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#m1bg)"/>
+  <!-- Kamakura summer sea + beach -->
+  <rect x="0" y="330" width="400" height="124" fill="#6F9CC2" opacity="0.72"/>
+  <path d="M0 440 Q200 416 400 448 L400 600 L0 600 Z" fill="#E8DCCB"/>
+  <!-- Soft white clouds + gentle green plum motif -->
+  <ellipse cx="140" cy="166" rx="108" ry="26" fill="#FFFFFF" opacity="0.72"/>
+  <ellipse cx="288" cy="196" rx="88" ry="22" fill="#FFFFFF" opacity="0.62"/>
+  <circle cx="300" cy="300" r="14" fill="#7FA67C" opacity="0.7"/>
+  <circle cx="322" cy="312" r="10" fill="#9BBF96" opacity="0.7"/>
+  <rect x="22" y="22" width="356" height="556" rx="10" fill="none" stroke="#3B5B78" stroke-opacity="0.22" stroke-width="1.4"/>
+  <text x="48" y="74" font-family="Georgia, serif" font-size="12" letter-spacing="3" fill="#2A445E" opacity="0.85">OUR LITTLE SISTER</text>
+  <text x="48" y="514" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="36" font-weight="600" fill="#23374B" letter-spacing="5">海街日记</text>
+  <text x="48" y="546" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#4A6580">是枝裕和 · 电影</text>
+</svg>

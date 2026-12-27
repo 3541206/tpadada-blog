@@ -7,7 +7,7 @@ tags:
   - 追番
   - 电影
   - 治愈
-cover: /images/posts/cover-3.jpg
+cover: /images/posts/cover-3.svg
 ---
 
 以前看番和看电影，总爱找高密度反转和宏大设定；这两年反而越来越偏爱那些把镜头停留在风吹窗帘、切菜声、电车驶过平交道口的作品。

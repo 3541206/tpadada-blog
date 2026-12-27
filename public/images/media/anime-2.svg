@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="紫罗兰永恒花园 海报">
+  <defs>
+    <linearGradient id="a2bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#6A85AA"/>
+      <stop offset="50%" stop-color="#A9BDD5"/>
+      <stop offset="100%" stop-color="#E7D8C9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#a2bg)"/>
+  <!-- Lake reflection -->
+  <rect x="0" y="356" width="400" height="244" fill="#557297" opacity="0.48"/>
+  <g fill="#FFF9EF" opacity="0.45">
+    <rect x="130" y="384" width="140" height="3" rx="1.5"/>
+    <rect x="156" y="402" width="94" height="2.5" rx="1.2"/>
+    <rect x="116" y="422" width="164" height="2.5" rx="1.2"/>
+  </g>
+  <!-- Floating sealed letter & emerald brooch motif -->
+  <g transform="translate(200, 232) rotate(-7)">
+    <rect x="-86" y="-54" width="172" height="108" rx="8" fill="#FFFDF9" opacity="0.92"/>
+    <path d="M-86 -54 L0 8 L86 -54" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>
+    <circle cx="0" cy="8" r="14" fill="#4B8F7C"/>
+    <circle cx="0" cy="8" r="9" fill="#6BB8A2"/>
+  </g>
+  <rect x="22" y="22" width="356" height="556" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.4"/>
+  <text x="48" y="74" font-family="Georgia, serif" font-size="12" letter-spacing="3" fill="#F8FAFC" opacity="0.9">VIOLET EVERGARDEN</text>
+  <text x="48" y="514" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="30" font-weight="600" fill="#FFFFFF" letter-spacing="2">紫罗兰永恒花园</text>
+  <text x="48" y="546" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#F1F5F9" opacity="0.88">追番 · 重温中</text>
+</svg>

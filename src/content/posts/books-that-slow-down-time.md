@@ -7,7 +7,7 @@ tags:
   - 阅读
   - 书单
   - 随笔
-cover: /images/posts/cover-4.jpg
+cover: /images/posts/cover-4.svg
 ---
 
 床头常年堆着三四本只读到一半的书，有时候不是不好看，只是需要等到对的心情才能继续往下翻。上个月难得一口气收尾了三本，顺手记个小档案。

@@ -8,7 +8,7 @@ tags:
   - Astro
   - Cloudflare
   - 设计
-cover: /images/posts/cover-2.jpg
+cover: /images/posts/cover-2.svg
 ---
 
 想做一个能安心用上好几年的个人网站，最重要的其实不是堆砌炫酷功能，而是**维护成本越低越好**——写文章只需丢进一个 Markdown 文件，记番剧与书影只需改一段 JSON，推完代码几秒钟就能全球上线。

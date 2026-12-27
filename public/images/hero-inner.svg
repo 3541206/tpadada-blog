@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="微风山谷薄暮水彩风景">
+  <defs>
+    <linearGradient id="isky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#3F597D"/>
+      <stop offset="48%" stop-color="#6B86AA"/>
+      <stop offset="86%" stop-color="#B9C8D9"/>
+      <stop offset="100%" stop-color="#E4D6C8"/>
+    </linearGradient>
+    <radialGradient id="imist" cx="50%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#FFF4E4" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFF4E4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="iblur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="ipaper">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="7"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.032 0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="720" fill="url(#isky)"/>
+  <rect width="1600" height="720" fill="url(#imist)"/>
+  <g filter="url(#iblur)" opacity="0.65">
+    <ellipse cx="320" cy="185" rx="280" ry="48" fill="#E8EEF6"/>
+    <ellipse cx="1240" cy="210" rx="310" ry="52" fill="#F2E7DC"/>
+    <ellipse cx="800" cy="490" rx="520" ry="62" fill="#F7EFE7" opacity="0.75"/>
+  </g>
+  <!-- Distant misty mountain layers -->
+  <path d="M0 520 Q260 400 560 462 Q860 524 1140 426 Q1380 344 1600 416 L1600 720 L0 720 Z" fill="#5D7594" opacity="0.58"/>
+  <path d="M0 578 Q340 492 710 554 Q1080 616 1420 502 Q1520 470 1600 486 L1600 720 L0 720 Z" fill="#415775" opacity="0.76"/>
+  <path d="M0 644 Q420 578 860 634 Q1240 682 1600 606 L1600 720 L0 720 Z" fill="#2A3B52" opacity="0.92"/>
+  <!-- Delicate wind-swept foliage silhouette on upper left -->
+  <g fill="#233349" opacity="0.45">
+    <path d="M-10 90 Q120 120 240 82 Q165 135 90 132 Q180 156 265 148 Q160 185 65 170 L-10 180 Z"/>
+  </g>
+  <rect width="1600" height="720" filter="url(#ipaper)"/>
+</svg>

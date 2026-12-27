@@ -7,7 +7,7 @@ tags:
   - 日常
   - 雨夜
   - 随笔
-cover: /images/posts/cover-1.jpg
+cover: /images/posts/cover-1.svg
 ---
 
 冬天快结束时的雨总是下得很轻，不吵闹，只把窗玻璃涂成一层模糊的磨砂面。泡一杯温热的焙茶，打开台灯，房间里就会自然多出一小块与外界隔绝的空白。

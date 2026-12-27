@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="傍晚书架一角">
+  <defs>
+    <linearGradient id="c4bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECE7DF"/>
+      <stop offset="100%" stop-color="#DDD5C9"/>
+    </linearGradient>
+    <linearGradient id="c4sun" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#FFF5E1" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFF5E1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#c4bg)"/>
+  <!-- Shelf shelves -->
+  <rect x="96" y="206" width="608" height="16" rx="4" fill="#9E846A"/>
+  <rect x="96" y="388" width="608" height="16" rx="4" fill="#9E846A"/>
+  <!-- Upper shelf books -->
+  <g>
+    <rect x="132" y="76" width="38" height="130" rx="4" fill="#4A6FA5"/>
+    <rect x="174" y="92" width="30" height="114" rx="4" fill="#7D96B2"/>
+    <rect x="208" y="68" width="42" height="138" rx="4" fill="#D7C7B2"/>
+    <rect x="254" y="98" width="34" height="108" rx="4" fill="#63806D"/>
+    <rect x="292" y="84" width="36" height="122" rx="4" fill="#B57E66"/>
+    <rect x="334" y="102" width="28" height="104" rx="4" fill="#415875" transform="rotate(-8 348 206)"/>
+    <!-- Small plant pot -->
+    <rect x="572" y="154" width="58" height="52" rx="8" fill="#C9A88A"/>
+    <path d="M601 154 C594 126 574 114 558 120 C574 136 586 144 601 154 Z" fill="#5D7D67"/>
+    <path d="M601 154 C606 118 628 104 646 114 C628 132 616 144 601 154 Z" fill="#4B6A55"/>
+    <path d="M601 154 C596 112 608 92 618 82 C618 106 610 132 601 154 Z" fill="#6E8F78"/>
+  </g>
+  <!-- Lower shelf books & stacked horizontal books -->
+  <g>
+    <rect x="148" y="352" width="150" height="36" rx="4" fill="#5D7A9E"/>
+    <rect x="164" y="320" width="128" height="32" rx="4" fill="#E3D7C5"/>
+    <rect x="180" y="294" width="102" height="26" rx="4" fill="#B9876E"/>
+    <rect x="444" y="256" width="34" height="132" rx="4" fill="#6B819B"/>
+    <rect x="482" y="274" width="38" height="114" rx="4" fill="#D5C4AC"/>
+    <rect x="524" y="248" width="44" height="140" rx="4" fill="#4A6FA5"/>
+    <rect x="572" y="268" width="34" height="120" rx="4" fill="#5E7B69"/>
+    <rect x="610" y="282" width="30" height="106" rx="4" fill="#8C6D56"/>
+  </g>
+  <!-- Soft golden dusk beam -->
+  <polygon points="0,0 480,0 740,500 220,500" fill="url(#c4sun)"/>
+</svg>

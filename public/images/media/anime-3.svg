@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="虫师 海报">
+  <defs>
+    <linearGradient id="a3bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22363A"/>
+      <stop offset="56%" stop-color="#3E5D5C"/>
+      <stop offset="100%" stop-color="#89A49B"/>
+    </linearGradient>
+    <filter id="a3glow"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="400" height="600" fill="url(#a3bg)"/>
+  <!-- Misty forest hills -->
+  <path d="M0 370 Q110 310 218 354 Q320 396 400 338 L400 600 L0 600 Z" fill="#1E3033" opacity="0.65"/>
+  <path d="M0 444 Q180 398 400 456 L400 600 L0 600 Z" fill="#152326" opacity="0.85"/>
+  <!-- Luminous floating mushi motes -->
+  <g fill="#E7F6D5" filter="url(#a3glow)" opacity="0.82">
+    <circle cx="132" cy="184" r="10"/>
+    <circle cx="246" cy="152" r="14"/>
+    <circle cx="288" cy="242" r="8"/>
+    <circle cx="176" cy="284" r="11"/>
+    <circle cx="110" cy="316" r="7"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.9">
+    <circle cx="132" cy="184" r="3.5"/>
+    <circle cx="246" cy="152" r="4.5"/>
+    <circle cx="288" cy="242" r="3"/>
+    <circle cx="176" cy="284" r="3.5"/>
+  </g>
+  <rect x="22" y="22" width="356" height="556" rx="10" fill="none" stroke="#E2EFEA" stroke-opacity="0.25" stroke-width="1.4"/>
+  <text x="48" y="74" font-family="Georgia, serif" font-size="12" letter-spacing="4" fill="#CBE0D8">MUSHISHI · ANIME</text>
+  <text x="48" y="514" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="38" font-weight="600" fill="#F2F8F5" letter-spacing="8">虫师</text>
+  <text x="48" y="546" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#CBE0D8" opacity="0.86">山林 · 静谧</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="昨日之海 书封">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7EEF6"/>
+      <stop offset="52%" stop-color="#D7E4F0"/>
+      <stop offset="100%" stop-color="#B9CFE3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg3)"/>
+  <rect x="24" y="24" width="352" height="552" rx="10" fill="none" stroke="#4A6FA5" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="272" cy="172" r="46" fill="#F9E5CD" opacity="0.85"/>
+  <path d="M24 316 Q112 292 200 314 T376 308 L376 376 L24 376 Z" fill="#4A6FA5" opacity="0.16"/>
+  <path d="M24 342 Q120 322 214 344 T376 336 L376 392 L24 392 Z" fill="#4A6FA5" opacity="0.12"/>
+  <text x="56" y="78" font-family="Georgia, serif" font-size="13" letter-spacing="3" fill="#4A6FA5" opacity="0.85">SEA OF YESTERDAY</text>
+  <text x="56" y="454" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="40" font-weight="600" fill="#1E2F47" letter-spacing="6">昨日之海</text>
+  <text x="56" y="534" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#4A6FA5" opacity="0.75">短篇散文 · 想读</text>
+</svg>
