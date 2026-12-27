@@ -17,7 +17,7 @@ export const GET: APIRoute = async (context) => {
       pubDate: post.pubDate,
       description: post.description,
       link: `/posts/${post.slug}/`,
-      categories: [post.category, ...post.tags],
+      categories: Array.from(new Set([post.category, ...post.tags])),
     })),
     customData: '<language>zh-cn</language>',
   });

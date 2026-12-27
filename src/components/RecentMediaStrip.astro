@@ -24,11 +24,11 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
       </a>
     </div>
 
-    <div class="flex items-center gap-1 rounded-full bg-[var(--bg-pill)] p-1 text-xs" role="tablist" aria-label="近期书影筛选">
+    <div class="flex items-center gap-1 rounded-full bg-[var(--bg-pill)] p-1 text-xs" role="group" aria-label="近期书影筛选">
       <button
         type="button"
         data-strip-tab="all"
-        aria-selected="true"
+        aria-pressed="true"
         class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
       >
         全部
@@ -36,7 +36,7 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
       <button
         type="button"
         data-strip-tab="anime"
-        aria-selected="false"
+        aria-pressed="false"
         class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
       >
         追番
@@ -44,7 +44,7 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
       <button
         type="button"
         data-strip-tab="book-movie"
-        aria-selected="false"
+        aria-pressed="false"
         class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
       >
         书影
@@ -68,14 +68,14 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
 </section>
 
 <style>
-  .strip-tab[aria-selected="true"] {
+  .strip-tab[aria-pressed="true"] {
     background-color: var(--accent);
     color: #ffffff;
   }
-  .strip-tab[aria-selected="false"] {
+  .strip-tab[aria-pressed="false"] {
     color: var(--text-muted);
   }
-  .strip-tab[aria-selected="false"]:hover {
+  .strip-tab[aria-pressed="false"]:hover {
     color: var(--text-heading);
   }
 </style>
@@ -102,7 +102,7 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
     });
 
     tabs.forEach((tab) => {
-      tab.setAttribute('aria-selected', tab.dataset.stripTab === filter ? 'true' : 'false');
+      tab.setAttribute('aria-pressed', tab.dataset.stripTab === filter ? 'true' : 'false');
     });
   }
 

@@ -4,6 +4,7 @@ import {
   buildTagCounts,
   estimateReadingTime,
   filterPublishedPosts,
+  formatDateISO,
   getAdjacentPosts,
   groupPostsByYear,
   normalizePost,
@@ -95,5 +96,16 @@ describe('posts utilities', () => {
     const page2 = paginateItems(posts, 2, 2);
     expect(page2.totalPages).toBe(2);
     expect(page2.items.map((p) => p.slug)).toEqual(['p3']);
+  });
+
+  it('formats ISO dates and year groups in UTC so timezone offsets never shift dates', () => {
+    const utcBoundary = new Date('2025-12-31T23:30:00.000Z');
+    expect(formatDateISO(utcBoundary)).toBe('2025-12-31');
+
+    const post = normalizePost(
+      makeRawPost({ slug: 'utc-edge', pubDate: utcBoundary }),
+      '/images/posts/cover-1.svg',
+    );
+    expect(groupPostsByYear([post]).map((g) => g.year)).toEqual([2025]);
   });
 });

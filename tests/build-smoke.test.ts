@@ -87,4 +87,41 @@ describe('dist build integrity', () => {
     expect(mediaHtml).toContain('待记录评分');
     expect(mediaHtml).not.toContain('评分 0 / 5');
   });
+
+  it('deduplicates RSS categories within each item', () => {
+    const rssRaw = fs.readFileSync(path.join(distDir, 'rss.xml'), 'utf8');
+    const items = rssRaw.match(/<item>[\s\S]*?<\/item>/g) ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      const cats = Array.from(item.matchAll(/<category>([^<]+)<\/category>/g), (m) => m[1]);
+      expect(new Set(cats).size, `Duplicate RSS categories in item: ${cats.join(', ')}`).toBe(cats.length);
+    }
+  });
+
+  it('uses valid ARIA group/pressed controls, clickable strip links, scroll margins, and expandable media comments', () => {
+    const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    expect(indexHtml).not.toContain('role="tablist"');
+    expect(indexHtml).toContain('aria-pressed="true"');
+    expect(indexHtml).toMatch(/id="board"[^>]*scroll-mt-24/);
+    expect(indexHtml).toContain('/media/?type=book#baron-in-the-trees');
+
+    const mediaHtml = fs.readFileSync(path.join(distDir, 'media/index.html'), 'utf8');
+    expect(mediaHtml).toMatch(/id="frieren"[^>]*scroll-mt-24/);
+    expect(mediaHtml).toContain('data-comment-toggle');
+  });
+
+  it('guards SearchModal against IME Enter, closes on same-page hash jump, traps/restores focus, and enables Wrangler observability', () => {
+    const searchModalSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/SearchModal.astro'),
+      'utf8',
+    );
+    expect(searchModalSrc).toContain('isComposing');
+    expect(searchModalSrc).toContain('previousFocus');
+    expect(searchModalSrc).toContain('loadError');
+    expect(searchModalSrc).toMatch(/\.search-item[\s\S]*closeModal\(\)/);
+
+    const wranglerRaw = fs.readFileSync(path.resolve(process.cwd(), 'wrangler.jsonc'), 'utf8');
+    const wrangler = JSON.parse(wranglerRaw) as { observability?: { enabled?: boolean } };
+    expect(wrangler.observability?.enabled).toBe(true);
+  });
 });

@@ -95,7 +95,7 @@ export function buildTagCounts(posts: PostEntry[]): TagCount[] {
 export function groupPostsByYear(posts: PostEntry[]): YearGroup[] {
   const map = new Map<number, PostEntry[]>();
   for (const post of sortPostsByDate(posts)) {
-    const year = post.pubDate.getFullYear();
+    const year = post.pubDate.getUTCFullYear();
     const list = map.get(year) ?? [];
     list.push(post);
     map.set(year, list);
@@ -150,8 +150,8 @@ export function paginateItems<T>(
 }
 
 export function formatDateISO(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }

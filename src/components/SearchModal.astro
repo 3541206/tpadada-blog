@@ -5,7 +5,7 @@
   aria-labelledby="search-modal-label"
   class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/50 px-4 pt-[12vh] backdrop-blur-sm"
 >
-  <div class="board-surface w-full max-w-xl overflow-hidden">
+  <div id="search-dialog-panel" class="board-surface w-full max-w-xl overflow-hidden">
     <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
       <svg class="h-5 w-5 shrink-0 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
@@ -53,28 +53,38 @@
   }
 
   const modal = document.getElementById('search-modal');
+  const dialogPanel = document.getElementById('search-dialog-panel');
   const input = document.getElementById('search-input') as HTMLInputElement | null;
   const resultsEl = document.getElementById('search-results');
   const closeBtn = document.getElementById('close-search-btn');
 
   let records: SearchRecord[] | null = null;
+  let loadError = false;
   let activeIdx = -1;
   let currentMatches: SearchRecord[] = [];
+  let previousFocus: HTMLElement | null = null;
 
   function escapeHtml(text: string): string {
     return text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   async function ensureIndex(): Promise<SearchRecord[]> {
     if (records) return records;
-    const res = await fetch('/search.json');
-    if (!res.ok) throw new Error('Failed to load search index');
-    records = (await res.json()) as SearchRecord[];
-    return records;
+    loadError = false;
+    try {
+      const res = await fetch('/search.json');
+      if (!res.ok) throw new Error('Failed to load search index');
+      records = (await res.json()) as SearchRecord[];
+      return records;
+    } catch (err) {
+      loadError = true;
+      throw err;
+    }
   }
 
   function filterRecords(list: SearchRecord[], query: string): SearchRecord[] {
@@ -89,6 +99,11 @@
 
   function renderResults(query: string) {
     if (!resultsEl) return;
+    if (loadError) {
+      resultsEl.innerHTML =
+        '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">索引加载失败，关闭后重新打开可重试</p>';
+      return;
+    }
     if (!query.trim()) {
       currentMatches = [];
       activeIdx = -1;
@@ -146,8 +161,18 @@
     });
   }
 
+  function getFocusableElements(): HTMLElement[] {
+    if (!dialogPanel) return [];
+    return Array.from(
+      dialogPanel.querySelectorAll<HTMLElement>(
+        'input:not([disabled]), button:not([disabled]), a[href]',
+      ),
+    );
+  }
+
   async function openModal() {
     if (!modal || !input) return;
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
@@ -156,10 +181,7 @@
       await ensureIndex();
       renderResults(input.value);
     } catch {
-      if (resultsEl) {
-        resultsEl.innerHTML =
-          '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">索引加载失败，请刷新重试</p>';
-      }
+      renderResults(input.value);
     }
   }
 
@@ -168,6 +190,10 @@
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     document.body.style.overflow = '';
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
+    previousFocus = null;
   }
 
   window.addEventListener('open-site-search', () => {
@@ -177,6 +203,11 @@
   closeBtn?.addEventListener('click', closeModal);
   modal?.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
+  });
+
+  resultsEl?.addEventListener('click', (e) => {
+    const target = e.target instanceof Element ? e.target.closest('.search-item') : null;
+    if (target) closeModal();
   });
 
   input?.addEventListener('input', () => {
@@ -195,6 +226,22 @@
     }
 
     if (modal?.classList.contains('hidden')) return;
+    if (e.isComposing || e.keyCode === 229) return;
+
+    if (e.key === 'Tab') {
+      const focusables = getFocusableElements();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
 
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -209,7 +256,9 @@
       updateActiveHighlight();
     } else if (e.key === 'Enter' && activeIdx >= 0 && currentMatches[activeIdx]) {
       e.preventDefault();
-      window.location.href = currentMatches[activeIdx].url;
+      const targetUrl = currentMatches[activeIdx].url;
+      closeModal();
+      window.location.href = targetUrl;
     }
   });
 </script>
