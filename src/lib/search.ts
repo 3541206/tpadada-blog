@@ -9,6 +9,7 @@ export interface SearchRecord {
   date: string;
   tags: string[];
   meta: string;
+  isDemo?: boolean;
 }
 
 export function buildSearchIndex(posts: PostEntry[], media: MediaItem[]): SearchRecord[] {
@@ -33,6 +34,7 @@ export function buildSearchIndex(posts: PostEntry[], media: MediaItem[]): Search
       date: item.date,
       tags: item.tags,
       meta: `${getTypeLabel(item.type)} · ${getStatusLabel(item.type, item.status)}`,
+      ...(item.demo ? { isDemo: true } : {}),
     }));
 
   return [...postRecords, ...mediaRecords];

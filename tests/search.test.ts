@@ -38,18 +38,21 @@ describe('search utilities', () => {
       title: '葬送的芙莉莲',
       type: 'anime',
       status: 'done',
-      cover: '/images/media/anime-1.jpg',
+      cover: '/images/media/anime-1.svg',
       rating: 5,
       date: '2026-11-18',
       comment: '慢节奏治愈番剧。',
       tags: ['治愈', 'Anime'],
+      demo: true,
     },
   ]);
 
-  it('excludes draft posts when building search index', () => {
+  it('excludes draft posts when building search index and flags demo media records', () => {
     const index = buildSearchIndex(posts, media);
     expect(index.some((r) => r.url.includes('hidden-draft'))).toBe(false);
     expect(index).toHaveLength(2);
+    const mediaRec = index.find((r) => r.kind === 'media');
+    expect(mediaRec?.isDemo).toBe(true);
   });
 
   it('returns empty results on blank queries and safely handles regex metacharacters', () => {

@@ -10,7 +10,8 @@
     "date": "2026-12-18",
     "progress": "28 / 28 集",
     "comment": "温柔又克制的旅途，像把时间拉长后重新看一遍告别与思念。",
-    "tags": ["奇幻", "治愈", "慢节奏"]
+    "tags": ["奇幻", "治愈", "慢节奏"],
+    "demo": true
   },
   {
     "id": "violet-evergarden",
@@ -23,7 +24,8 @@
     "date": "2026-12-23",
     "progress": "9 / 13 集",
     "comment": "重温依然惊叹于光影与水面的质感，每一封信都像轻轻落下的羽毛。",
-    "tags": ["京阿尼", "治愈", "书信"]
+    "tags": ["京阿尼", "治愈", "书信"],
+    "demo": true
   },
   {
     "id": "mushishi",
@@ -34,7 +36,8 @@
     "cover": "/images/media/anime-3.svg",
     "date": "2026-12-10",
     "comment": "打算留到下一个安静的雨季，每天晚上慢慢看一集。",
-    "tags": ["山林", "志怪", "静谧"]
+    "tags": ["山林", "志怪", "静谧"],
+    "demo": true
   },
   {
     "id": "our-little-sister",
@@ -46,7 +49,8 @@
     "rating": 5,
     "date": "2026-12-15",
     "comment": "镰仓的风、梅子酒与老木屋，把日常拍出透明光感的电影。",
-    "tags": ["是枝裕和", "日常", "海边"]
+    "tags": ["是枝裕和", "日常", "海边"],
+    "demo": true
   },
   {
     "id": "perfect-days",
@@ -58,7 +62,8 @@
     "rating": 5,
     "date": "2026-11-30",
     "comment": "木漏日、磁带、旧书店，原来重复的每一天也可以有细微的光。",
-    "tags": ["东京", "静谧", "文德斯"]
+    "tags": ["东京", "静谧", "文德斯"],
+    "demo": true
   },
   {
     "id": "paterson",
@@ -69,40 +74,58 @@
     "cover": "/images/media/movie-3.svg",
     "date": "2026-12-21",
     "comment": "听说是关于公交车司机在笔记本上写诗的七天，很想找个周末看。",
-    "tags": ["诗意", "日常"]
+    "tags": ["诗意", "日常"],
+    "demo": true
   },
   {
     "id": "baron-in-the-trees",
     "title": "树上的男爵",
     "originalTitle": "Il barone rampante",
-    "type": "book",
+    "type": "novel",
     "status": "doing",
     "cover": "/images/media/book-1.svg",
     "rating": 5,
     "date": "2026-12-25",
     "progress": "68%",
     "comment": "卡尔维诺的想象力轻盈又清醒，读着像在树影间吹风。",
-    "tags": ["卡尔维诺", "文学"]
+    "tags": ["卡尔维诺", "文学"],
+    "demo": true
   },
   {
     "id": "tokyo-eight-sqm",
     "title": "东京八平米",
-    "type": "book",
+    "type": "novel",
     "status": "done",
     "cover": "/images/media/book-2.svg",
     "rating": 4,
     "date": "2026-12-05",
     "comment": "小空间也能把生活过得井井有条，文字平实又有呼吸感。",
-    "tags": ["随笔", "城市生活"]
+    "tags": ["随笔", "城市生活"],
+    "demo": true
   },
   {
     "id": "sea-of-yesterday",
     "title": "昨日之海",
-    "type": "book",
+    "type": "novel",
     "status": "wish",
     "cover": "/images/media/book-3.svg",
     "date": "2026-12-22",
     "comment": "记在待读清单里，准备配着冬日红茶慢慢翻。",
-    "tags": ["短篇", "散文"]
+    "tags": ["短篇", "散文"],
+    "demo": true
+  },
+  {
+    "id": "yotsuba",
+    "title": "四叶妹妹！",
+    "originalTitle": "よつばと！",
+    "type": "manga",
+    "status": "doing",
+    "cover": "/images/media/manga-default.svg",
+    "rating": 5,
+    "date": "2026-12-26",
+    "progress": "10 / 15 卷",
+    "comment": "永远保持对世界的好奇心，翻两页心情就能晴朗起来的日常漫画。",
+    "tags": ["日常", "治愈", "漫画"],
+    "demo": true
   }
 ]

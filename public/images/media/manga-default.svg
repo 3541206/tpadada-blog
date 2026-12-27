@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="漫画默认封面">
+  <defs>
+    <linearGradient id="mgBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6EFEA"/>
+      <stop offset="55%" stop-color="#E8EDF5"/>
+      <stop offset="100%" stop-color="#D6E2F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#mgBg)"/>
+  <rect x="24" y="24" width="352" height="552" rx="10" fill="none" stroke="#4A6FA5" stroke-opacity="0.24" stroke-width="1.5"/>
+  <!-- Minimalist manga panel grid motif -->
+  <g fill="#FFFFFF" fill-opacity="0.72" stroke="#4A6FA5" stroke-opacity="0.32" stroke-width="2">
+    <rect x="64" y="114" width="272" height="104" rx="6"/>
+    <rect x="64" y="232" width="128" height="134" rx="6"/>
+    <rect x="206" y="232" width="130" height="134" rx="6"/>
+  </g>
+  <circle cx="294" cy="166" r="24" fill="#F2CFA8" opacity="0.75"/>
+  <path d="M84 334 Q128 292 174 334 Z" fill="#6F8FAF" opacity="0.45"/>
+  <path d="M224 274 L318 274 M224 298 L298 298 M224 322 L280 322" stroke="#4A6FA5" stroke-width="2" stroke-opacity="0.35" stroke-linecap="round"/>
+  <text x="56" y="76" font-family="Georgia, serif" font-size="13" letter-spacing="3.5" fill="#4A6FA5" opacity="0.82">MANGA · COMICS</text>
+  <text x="56" y="454" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="36" font-weight="600" fill="#1E2F47" letter-spacing="5">四叶妹妹！</text>
+  <text x="56" y="534" font-family="'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" fill="#4A6FA5" opacity="0.76">漫画 · 示例占位</text>
+</svg>
