@@ -29,7 +29,11 @@ const initialQuote = quotes[0] ?? subtitle ?? '';
   />
   <div
     class="absolute inset-0"
-    style="background: var(--hero-overlay);"
+    style={
+      isHome
+        ? 'background: var(--hero-overlay);'
+        : 'background: linear-gradient(180deg, rgba(15, 23, 42, 0.44) 0%, rgba(15, 23, 42, 0.36) 52%, rgba(15, 23, 42, 0.54) 100%);'
+    }
     aria-hidden="true"
   ></div>
 

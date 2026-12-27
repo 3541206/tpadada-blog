@@ -52,10 +52,10 @@
     <ellipse cx="1220" cy="450" rx="260" ry="36" fill="#EFCBB8" opacity="0.72"/>
   </g>
 
-  <!-- Delicate crisp sunlit cloud rims -->
-  <g opacity="0.42">
-    <path d="M80 245 Q220 205 380 238 Q480 250 560 278 L80 278 Z" fill="#FFF4E6"/>
-    <path d="M1040 248 Q1210 188 1410 218 Q1510 232 1580 255 L1040 262 Z" fill="#FFF1E2"/>
+  <!-- Soft secondary twilight cloud wisps -->
+  <g filter="url(#cloudBlur)" opacity="0.45">
+    <ellipse cx="260" cy="242" rx="185" ry="26" fill="#FFF4E6"/>
+    <ellipse cx="1290" cy="228" rx="205" ry="28" fill="#FFF1E2"/>
   </g>
 
   <!-- Subtle distant birds -->

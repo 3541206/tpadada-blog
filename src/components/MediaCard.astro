@@ -38,33 +38,44 @@ const stars = item.rating !== undefined ? [1, 2, 3, 4, 5] : [];
       loading="lazy"
       decoding="async"
     />
-    <span
-      class:list={[
-        'absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm',
-        statusStyle,
-      ]}
-    >
-      {statusLabel}
-    </span>
     {
       !compact && (
-        <span class="absolute right-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/95 backdrop-blur-sm">
-          {typeLabel}
-        </span>
+        <>
+          <span
+            class:list={[
+              'absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm',
+              statusStyle,
+            ]}
+          >
+            {statusLabel}
+          </span>
+          <span class="absolute right-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/95 backdrop-blur-sm">
+            {typeLabel}
+          </span>
+        </>
       )
     }
   </div>
 
   <div class="mt-2.5 flex flex-1 flex-col gap-1">
-    <h3
-      class:list={[
-        'truncate font-semibold text-[var(--text-heading)]',
-        compact ? 'text-sm' : 'text-[15px]',
-      ]}
-      title={item.title}
-    >
-      {item.title}
-    </h3>
+    <div class="flex items-center justify-between gap-1.5">
+      <h3
+        class:list={[
+          'truncate font-semibold text-[var(--text-heading)]',
+          compact ? 'text-sm' : 'text-[15px]',
+        ]}
+        title={item.title}
+      >
+        {item.title}
+      </h3>
+      {
+        compact && (
+          <span class="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
+            {statusLabel}
+          </span>
+        )
+      }
+    </div>
 
     {
       !compact && item.originalTitle && (
