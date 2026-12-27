@@ -221,10 +221,33 @@ describe('Cloudflare Worker (/api/media, /api/cover, ASSETS)', () => {
     );
     expect(htmlRejected.status).toBe(502);
 
-    // Valid allowlisted image streams through with 24h Cache-Control and nosniff
-    const validImageFetch = vi.fn(
-      async () => new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), { status: 200, headers: { 'Content-Type': 'image/jpeg' } }),
+    // Allowlisted host returning image/svg+xml -> 502 (prevent same-origin SVG XSS) and cancels body
+    const svgCancel = vi.fn(async () => {});
+    const svgBody = new ReadableStream({
+      start() {},
+      cancel: svgCancel,
+    });
+    const svgSmuggleFetch = vi.fn(
+      async () => new Response(svgBody, { status: 200, headers: { 'Content-Type': 'image/svg+xml; charset=utf-8' } }),
     );
+    const svgRejected = await handleWorkerRequest(
+      new Request('https://tpadada.tpadada.workers.dev/api/cover?url=' + encodeURIComponent('https://lain.bgm.tv/evil.svg')),
+      env,
+      ctx,
+      svgSmuggleFetch as unknown as typeof fetch,
+    );
+    expect(svgRejected.status).toBe(502);
+    expect(svgCancel).toHaveBeenCalledTimes(1);
+
+    // Valid allowlisted image streams through with 24h Cache-Control, nosniff, and sandbox CSP
+    let receivedSignal: AbortSignal | undefined;
+    const validImageFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      receivedSignal = init?.signal ?? undefined;
+      return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), {
+        status: 200,
+        headers: { 'Content-Type': 'image/jpeg; charset=binary' },
+      });
+    });
     const okImg = await handleWorkerRequest(
       new Request('https://tpadada.tpadada.workers.dev/api/cover?url=' + encodeURIComponent('https://lain.bgm.tv/r/400/pic/cover/l/test.jpg')),
       env,
@@ -235,6 +258,8 @@ describe('Cloudflare Worker (/api/media, /api/cover, ASSETS)', () => {
     expect(okImg.headers.get('Content-Type')).toBe('image/jpeg');
     expect(okImg.headers.get('Cache-Control')).toContain('max-age=86400');
     expect(okImg.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(okImg.headers.get('Content-Security-Policy')).toContain('sandbox');
+    expect(receivedSignal).toBeDefined();
   });
 
   it('delegates non-API requests directly to env.ASSETS.fetch', async () => {

@@ -169,6 +169,13 @@ describe('media utilities', () => {
     expect(normalizeTitleKey('  葬送的 芙莉莲 ')).toBe('葬送的芙莉莲');
   });
 
+  it('uses generic untitled fallback SVGs (no hardcoded demo titles) for getDefaultMediaCover', () => {
+    expect(getDefaultMediaCover('anime')).toBe('/images/media/default-anime.svg');
+    expect(getDefaultMediaCover('movie')).toBe('/images/media/default-movie.svg');
+    expect(getDefaultMediaCover('novel')).toBe('/images/media/default-novel.svg');
+    expect(getDefaultMediaCover('manga')).toBe('/images/media/default-manga.svg');
+  });
+
   it('validates the project media.json dataset across all 4 categories and marks demo placeholders', () => {
     const parsed = parseMediaList(mediaData);
     const stats = computeMediaStats(parsed);

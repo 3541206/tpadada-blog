@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildMediaCardHtml,
   computeClientStats,
+  fetchLiveMediaApi,
   mediaItemToSearchRecord,
   mergeClientMedia,
+  resetLiveMediaClientCache,
   type ClientMediaItem,
 } from '../src/lib/media-client';
 
@@ -89,5 +91,52 @@ describe('media-client browser utilities', () => {
     expect(rec.kind).toBe('media');
     expect(rec.url).toBe('/media/?type=anime#bgm-123');
     expect(rec.meta).toBe('追番 · 在看');
+  });
+
+  it('rejects protocol-relative external cover URLs in buildMediaCardHtml', () => {
+    const evilCard = buildMediaCardHtml(
+      { ...sampleRemote[0], cover: '//evil.com/tracker.png' },
+      true,
+    );
+    expect(evilCard).not.toContain('//evil.com');
+    expect(evilCard).toContain('/images/media/default-anime.svg');
+  });
+
+  it('does not pin transient fetchLiveMediaApi errors and preserves last good result on failed force refresh', async () => {
+    resetLiveMediaClientCache();
+    const fetchSpy = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ ok: true, username: '1287062', items: sampleRemote }),
+          { status: 200 },
+        ),
+      )
+      .mockRejectedValueOnce(new Error('refresh failed'));
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    try {
+      const first = await fetchLiveMediaApi(false);
+      expect(first.ok).toBe(false);
+
+      // Retries cleanly after transient failure
+      const second = await fetchLiveMediaApi(false);
+      expect(second.ok).toBe(true);
+      expect(second.items).toHaveLength(1);
+
+      // Failed manual refresh does not clobber cached good result
+      const failedRefresh = await fetchLiveMediaApi(true);
+      expect(failedRefresh.ok).toBe(false);
+
+      const subsequent = await fetchLiveMediaApi(false);
+      expect(subsequent.ok).toBe(true);
+      expect(subsequent.items).toHaveLength(1);
+      expect(fetchSpy).toHaveBeenCalledTimes(3);
+    } finally {
+      globalThis.fetch = origFetch;
+      resetLiveMediaClientCache();
+    }
   });
 });

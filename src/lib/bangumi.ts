@@ -44,33 +44,41 @@ export interface BangumiFetchResult {
   truncated: boolean;
 }
 
-const MANGA_KEYWORDS = [
-  '漫画',
-  '漫畫',
-  'manga',
-  '单行本',
-  '單行本',
-  'コミックス',
-  '条漫',
-  '條漫',
-  '国漫',
-  '韩漫',
-  '美漫',
-  'comic',
-  'comics',
-];
+const MANGA_CJK_KEYWORDS = ['漫画', '漫畫', 'コミックス', '条漫', '條漫', '国漫', '韩漫', '美漫', '日漫'];
+const NOVEL_CJK_KEYWORDS = ['轻小说', '輕小說', '小说', '小說', '文学', '文學', '随笔', '散文', '文库'];
+const MANGA_LATIN_RE = /\b(manga|comics?)\b/i;
+const NOVEL_LATIN_RE = /\b(novels?|light\s*novel|literature|fiction)\b/i;
+
+function isMangaTag(raw: string): boolean {
+  const t = raw.trim().toLowerCase();
+  if (!t) return false;
+  return MANGA_CJK_KEYWORDS.some((kw) => t.includes(kw)) || MANGA_LATIN_RE.test(t);
+}
+
+function isNovelTag(raw: string): boolean {
+  const t = raw.trim().toLowerCase();
+  if (!t) return false;
+  return NOVEL_CJK_KEYWORDS.some((kw) => t.includes(kw)) || NOVEL_LATIN_RE.test(t);
+}
 
 export function classifyBangumiBookType(
   userTags: string[],
   subjectTags: string[],
 ): 'manga' | 'novel' {
-  const combined = [...userTags, ...subjectTags].map((t) => t.trim().toLowerCase());
-  for (const tag of combined) {
-    if (MANGA_KEYWORDS.some((kw) => tag === kw || tag.includes(kw))) {
-      return 'manga';
-    }
+  // User's own explicit tags take precedence over crowd tags
+  const userNovel = userTags.some(isNovelTag);
+  const userManga = userTags.some(isMangaTag);
+  if (userNovel && !userManga) return 'novel';
+  if (userManga && !userNovel) return 'manga';
+
+  let mangaScore = 0;
+  let novelScore = 0;
+  for (const tag of subjectTags) {
+    if (isNovelTag(tag)) novelScore++;
+    else if (isMangaTag(tag)) mangaScore++;
   }
-  return 'novel';
+
+  return mangaScore > novelScore ? 'manga' : 'novel';
 }
 
 function mapStatus(collType: number): MediaStatus | null {

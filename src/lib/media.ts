@@ -15,14 +15,14 @@ export type MediaSource = z.infer<typeof mediaSourceSchema>;
 export function getDefaultMediaCover(type: MediaType): string {
   switch (type) {
     case 'anime':
-      return '/images/media/anime-1.svg';
+      return '/images/media/default-anime.svg';
     case 'movie':
-      return '/images/media/movie-1.svg';
+      return '/images/media/default-movie.svg';
     case 'manga':
-      return '/images/media/manga-default.svg';
+      return '/images/media/default-manga.svg';
     case 'novel':
     default:
-      return '/images/media/book-1.svg';
+      return '/images/media/default-novel.svg';
   }
 }
 

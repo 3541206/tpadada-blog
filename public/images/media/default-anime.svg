@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="动画默认封面">
+  <defs>
+    <linearGradient id="daBg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#4A6FA5"/>
+      <stop offset="56%" stop-color="#8AA8C7"/>
+      <stop offset="100%" stop-color="#E7D8CB"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#daBg)"/>
+  <circle cx="268" cy="170" r="44" fill="#FFFDF6" opacity="0.72"/>
+  <path d="M0 440 Q130 392 260 426 T400 412 L400 600 L0 600 Z" fill="#3B5474" opacity="0.45"/>
+  <rect x="24" y="24" width="352" height="552" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.5"/>
+  <text x="200" y="316" text-anchor="middle" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="28" fill="#FFFFFF" opacity="0.92" letter-spacing="8">追番</text>
+  <text x="200" y="346" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#F1F5F9" opacity="0.75" letter-spacing="4">ANIME</text>
+</svg>

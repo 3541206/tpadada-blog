@@ -6,6 +6,14 @@ const CACHE_TTL_SECONDS = 900; // 15 minutes
 const REFRESH_COOLDOWN_MS = 60_000; // 60 seconds
 const DEFAULT_UA = 'tpadada-blog/1.0 (https://github.com/3541206/tpadada-blog)';
 const MAX_COVER_REDIRECTS = 2;
+const COVER_FETCH_TIMEOUT_MS = 8000;
+const ALLOWED_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+]);
 
 export interface WorkerEnvLike {
   ASSETS: { fetch(req: Request): Promise<Response> };
@@ -190,16 +198,25 @@ async function handleApiCover(
 
   try {
     for (let hop = 0; hop <= MAX_COVER_REDIRECTS; hop++) {
-      const res = await fetchImpl(target.toString(), {
-        method: 'GET',
-        redirect: 'manual',
-        headers: {
-          'User-Agent': userAgent,
-          Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
-        },
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), COVER_FETCH_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetchImpl(target.toString(), {
+          method: 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          headers: {
+            'User-Agent': userAgent,
+            Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+          },
+        });
+      } finally {
+        clearTimeout(timer);
+      }
 
       if (res.status >= 300 && res.status < 400) {
+        await res.body?.cancel();
         const loc = res.headers.get('location');
         if (!loc) return new Response('Invalid redirect', { status: 502 });
         let nextResolved: URL;
@@ -238,21 +255,25 @@ async function handleApiCover(
   }
 
   if (!upstream.ok) {
+    await upstream.body?.cancel();
     return new Response('Upstream image error', { status: upstream.status === 404 ? 404 : 502 });
   }
 
-  const contentType = (upstream.headers.get('content-type') ?? '').toLowerCase();
-  if (!contentType.startsWith('image/')) {
+  const rawContentType = upstream.headers.get('content-type') ?? '';
+  const mime = rawContentType.split(';')[0].trim().toLowerCase();
+  if (!ALLOWED_IMAGE_MIMES.has(mime)) {
+    await upstream.body?.cancel();
     console.error(
-      JSON.stringify({ event: 'cover_non_image_mime', host: target.hostname, contentType }),
+      JSON.stringify({ event: 'cover_non_image_mime', host: target.hostname, contentType: rawContentType }),
     );
-    return new Response('Upstream did not return an image', { status: 502 });
+    return new Response('Upstream did not return an allowed raster image', { status: 502 });
   }
 
   const outHeaders = new Headers({
-    'Content-Type': contentType,
+    'Content-Type': mime,
     'Cache-Control': 'public, max-age=86400, s-maxage=86400',
     'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
   });
   const contentLength = upstream.headers.get('content-length');
   if (contentLength) outHeaders.set('Content-Length', contentLength);

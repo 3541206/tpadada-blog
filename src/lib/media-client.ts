@@ -80,10 +80,16 @@ export function getClientStatusLabel(type: ClientMediaType, status: ClientMediaS
   return '已看';
 }
 
-function safeCoverSrc(src: string): string {
+function defaultClientCover(type: ClientMediaType): string {
+  return `/images/media/default-${type}.svg`;
+}
+
+function safeCoverSrc(src: string, type: ClientMediaType): string {
   const trimmed = (src || '').trim();
-  if (trimmed.startsWith('/')) return trimmed;
-  return '/images/media/anime-1.svg';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+    return trimmed;
+  }
+  return defaultClientCover(type);
 }
 
 export function mergeClientMedia(
@@ -186,7 +192,7 @@ export function buildMediaCardHtml(item: ClientMediaItem, compact: boolean): str
   const statusLabel = getClientStatusLabel(item.type, item.status);
   const typeLabel = getClientTypeLabel(item.type);
   const detailHref = `/media/?type=${encodeURIComponent(item.type)}#${encodeURIComponent(item.id)}`;
-  const safeCover = escapeHtml(safeCoverSrc(item.cover));
+  const safeCover = escapeHtml(safeCoverSrc(item.cover, item.type));
   const safeTitle = escapeHtml(item.title);
   const safeOrig = item.originalTitle ? escapeHtml(item.originalTitle) : '';
   const safeProgress = item.progress ? escapeHtml(item.progress) : '';
@@ -269,14 +275,25 @@ export function buildMediaCardHtml(item: ClientMediaItem, compact: boolean): str
   `;
 }
 
+let cachedGoodResponse: LiveMediaApiResponse | null = null;
 let inFlightPromise: Promise<LiveMediaApiResponse> | null = null;
 
+export function resetLiveMediaClientCache(): void {
+  cachedGoodResponse = null;
+  inFlightPromise = null;
+}
+
 export async function fetchLiveMediaApi(forceRefresh = false): Promise<LiveMediaApiResponse> {
-  if (!forceRefresh && inFlightPromise) return inFlightPromise;
+  if (!forceRefresh && cachedGoodResponse) {
+    return cachedGoodResponse;
+  }
+  if (!forceRefresh && inFlightPromise) {
+    return inFlightPromise;
+  }
 
   const url = forceRefresh ? '/api/media?refresh=1' : '/api/media';
   const req = fetch(url, { headers: { Accept: 'application/json' } })
-    .then(async (res) => {
+    .then(async (res): Promise<LiveMediaApiResponse> => {
       if (!res.ok) {
         return { ok: false, username: '', items: [], error: `HTTP ${res.status}` };
       }
@@ -284,18 +301,24 @@ export async function fetchLiveMediaApi(forceRefresh = false): Promise<LiveMedia
       if (!data || !Array.isArray(data.items)) {
         return { ok: false, username: '', items: [], error: 'Invalid payload' };
       }
+      if (data.ok) {
+        cachedGoodResponse = data;
+      }
       return data;
     })
-    .catch((err) => ({
+    .catch((err): LiveMediaApiResponse => ({
       ok: false,
       username: '',
       items: [],
       error: err instanceof Error ? err.message : 'Network error',
-    }));
+    }))
+    .finally(() => {
+      if (inFlightPromise === req) {
+        inFlightPromise = null;
+      }
+    });
 
   if (!forceRefresh) {
-    inFlightPromise = req;
-  } else {
     inFlightPromise = req;
   }
   return req;

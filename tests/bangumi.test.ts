@@ -37,11 +37,14 @@ function makeBgmItem(overrides: Partial<BangumiCollectionItem> = {}): BangumiCol
 }
 
 describe('bangumi mapper & paginated fetcher', () => {
-  it('classifies Bangumi book entries into manga vs novel from user/subject tags', () => {
+  it('classifies Bangumi book entries into manga vs novel accurately without false positives on novels or comical', () => {
     expect(classifyBangumiBookType(['漫画'], [])).toBe('manga');
-    expect(classifyBangumiBookType([], ['单行本', '日常'])).toBe('manga');
     expect(classifyBangumiBookType([], ['Manga', 'Slice of Life'])).toBe('manga');
-    expect(classifyBangumiBookType(['轻小说'], ['小说', '奇幻'])).toBe('novel');
+    expect(classifyBangumiBookType(['轻小说'], ['漫画', '奇幻'])).toBe('novel');
+    expect(classifyBangumiBookType([], ['单行本', '文学'])).toBe('novel');
+    expect(classifyBangumiBookType([], ['comical', 'tragicomic'])).toBe('novel');
+    expect(classifyBangumiBookType([], ['轻小说', '小说', '漫画'])).toBe('novel');
+    expect(classifyBangumiBookType([], ['漫画', '日漫', '搞笑'])).toBe('manga');
     expect(classifyBangumiBookType([], [])).toBe('novel');
   });
 
