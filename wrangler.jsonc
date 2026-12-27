@@ -1,12 +1,35 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tpadada",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MEDIA_CACHE",
+      "id": "413355e965c04a77847b53fc6ec6cfb7"
+    }
+  ],
+  "vars": {
+    "BANGUMI_USERNAME": "1287062",
+    "SITE_USER_AGENT": "tpadada-blog/1.0 (https://github.com/3541206/tpadada-blog)"
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
   }
 }
