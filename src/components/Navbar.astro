@@ -1,0 +1,242 @@
+---
+import { siteConfig } from '../config/site';
+
+export interface Props {
+  hasHero?: boolean;
+}
+
+const { hasHero = true } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/' || currentPath.startsWith('/page/');
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header
+  id="site-header"
+  data-has-hero={hasHero ? 'true' : 'false'}
+  data-scrolled={hasHero ? 'false' : 'true'}
+  class="fixed inset-x-0 top-0 z-40 px-4 pt-3.5 transition-all duration-300 sm:px-6"
+>
+  <nav
+    aria-label="主导航"
+    class="nav-shell mx-auto flex max-w-5xl items-center justify-between rounded-full px-4 py-2.5 transition-all duration-300 sm:px-6"
+  >
+    <a
+      href="/"
+      class="nav-brand flex items-center gap-2 text-[15px] font-semibold tracking-wide transition-opacity hover:opacity-85 sm:text-base"
+    >
+      <span class="inline-block h-2 w-2 rounded-full bg-[var(--accent)] ring-4 ring-[var(--accent-soft)]"></span>
+      <span>{siteConfig.title}</span>
+    </a>
+
+    <!-- Desktop nav links -->
+    <ul class="hidden items-center gap-1 md:flex">
+      {
+        siteConfig.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'nav-link rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                  active && 'nav-link-active',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <!-- Right tools -->
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="open-search-btn"
+        aria-label="搜索站内内容 (Ctrl+K)"
+        title="搜索 (Ctrl + K)"
+        class="nav-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+      >
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="theme-toggle-btn"
+        aria-label="切换明暗主题"
+        title="切换明暗主题"
+        class="nav-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+      >
+        <!-- Moon (shown in light mode) -->
+        <svg id="icon-moon" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <!-- Sun (shown in dark mode) -->
+        <svg id="icon-sun" class="hidden h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-label="打开菜单"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        class="nav-icon-btn inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors md:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile dropdown drawer -->
+  <div
+    id="mobile-nav-panel"
+    class="board-surface mx-auto mt-2 hidden max-w-5xl p-3 md:hidden"
+  >
+    <ul class="flex flex-col gap-1">
+      {
+        siteConfig.nav.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--bg-pill)]',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</header>
+
+<style>
+  #site-header[data-scrolled="false"] .nav-shell {
+    background-color: var(--nav-capsule-bg);
+    border: 1px solid var(--nav-capsule-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #ffffff;
+    box-shadow: 0 8px 28px -10px rgba(15, 23, 42, 0.22);
+  }
+
+  #site-header[data-scrolled="false"] .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  #site-header[data-scrolled="false"] .nav-link:hover,
+  #site-header[data-scrolled="false"] .nav-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  #site-header[data-scrolled="false"] .nav-link-active {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  #site-header[data-scrolled="true"] .nav-shell {
+    background-color: var(--nav-scrolled-bg);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text-heading);
+    box-shadow: 0 8px 26px -12px rgba(15, 23, 42, 0.16);
+  }
+
+  #site-header[data-scrolled="true"] .nav-link {
+    color: var(--text-primary);
+  }
+
+  #site-header[data-scrolled="true"] .nav-link:hover,
+  #site-header[data-scrolled="true"] .nav-icon-btn:hover {
+    background-color: var(--bg-pill);
+    color: var(--text-heading);
+  }
+
+  #site-header[data-scrolled="true"] .nav-link-active {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggleBtn = document.getElementById('theme-toggle-btn');
+  const iconMoon = document.getElementById('icon-moon');
+  const iconSun = document.getElementById('icon-sun');
+  const mobileBtn = document.getElementById('mobile-menu-btn');
+  const mobilePanel = document.getElementById('mobile-nav-panel');
+  const searchBtn = document.getElementById('open-search-btn');
+
+  function syncThemeIcons() {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    iconMoon?.classList.toggle('hidden', isDark);
+    iconSun?.classList.toggle('hidden', !isDark);
+  }
+
+  function applyTheme(next: 'light' | 'dark') {
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#11151E' : '#F2F4F8');
+    syncThemeIcons();
+  }
+
+  syncThemeIcons();
+
+  toggleBtn?.addEventListener('click', () => {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  function syncScrollState() {
+    if (!header) return;
+    if (header.dataset.hasHero !== 'true') {
+      header.dataset.scrolled = 'true';
+      return;
+    }
+    header.dataset.scrolled = window.scrollY > 56 ? 'true' : 'false';
+  }
+
+  syncScrollState();
+  window.addEventListener('scroll', syncScrollState, { passive: true });
+
+  mobileBtn?.addEventListener('click', () => {
+    const isOpen = mobilePanel && !mobilePanel.classList.contains('hidden');
+    mobilePanel?.classList.toggle('hidden', Boolean(isOpen));
+    mobileBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  });
+
+  searchBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('open-site-search'));
+  });
+</script>

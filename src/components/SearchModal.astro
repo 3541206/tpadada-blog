@@ -1,0 +1,215 @@
+<div
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-label"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-slate-950/50 px-4 pt-[12vh] backdrop-blur-sm"
+>
+  <div class="board-surface w-full max-w-xl overflow-hidden">
+    <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
+      <svg class="h-5 w-5 shrink-0 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <label id="search-modal-label" for="search-input" class="sr-only">搜索随笔与书影追番</label>
+      <input
+        id="search-input"
+        type="search"
+        autocomplete="off"
+        placeholder="搜索随笔、笔记、标签，或追番与书影..."
+        class="w-full bg-transparent text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)] focus:outline-none sm:text-base"
+      />
+      <button
+        type="button"
+        id="close-search-btn"
+        class="rounded-lg border border-[var(--border-subtle)] px-2 py-0.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-heading)]"
+      >
+        Esc
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[55vh] overflow-y-auto p-2">
+      <p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">
+        输入关键词开始检索（支持中英文与标签）
+      </p>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-muted)]">
+      <span>↑ ↓ 选择 · Enter 打开</span>
+      <span>本地即时搜索</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface SearchRecord {
+    kind: 'post' | 'media';
+    title: string;
+    subtitle: string;
+    url: string;
+    date: string;
+    tags: string[];
+    meta: string;
+  }
+
+  const modal = document.getElementById('search-modal');
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const resultsEl = document.getElementById('search-results');
+  const closeBtn = document.getElementById('close-search-btn');
+
+  let records: SearchRecord[] | null = null;
+  let activeIdx = -1;
+  let currentMatches: SearchRecord[] = [];
+
+  function escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function ensureIndex(): Promise<SearchRecord[]> {
+    if (records) return records;
+    const res = await fetch('/search.json');
+    if (!res.ok) throw new Error('Failed to load search index');
+    records = (await res.json()) as SearchRecord[];
+    return records;
+  }
+
+  function filterRecords(list: SearchRecord[], query: string): SearchRecord[] {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return [];
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    return list.filter((item) => {
+      const hay = [item.title, item.subtitle, item.meta, item.tags.join(' ')].join(' ').toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+  }
+
+  function renderResults(query: string) {
+    if (!resultsEl) return;
+    if (!query.trim()) {
+      currentMatches = [];
+      activeIdx = -1;
+      resultsEl.innerHTML =
+        '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">输入关键词开始检索（支持中英文与标签）</p>';
+      return;
+    }
+
+    if (!records) {
+      resultsEl.innerHTML =
+        '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">正在加载索引...</p>';
+      return;
+    }
+
+    currentMatches = filterRecords(records, query).slice(0, 12);
+    activeIdx = currentMatches.length > 0 ? 0 : -1;
+
+    if (currentMatches.length === 0) {
+      resultsEl.innerHTML =
+        '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">没有找到匹配的内容，换个词试试</p>';
+      return;
+    }
+
+    resultsEl.innerHTML = currentMatches
+      .map((item, idx) => {
+        const badge = item.kind === 'post' ? '随笔' : '书影追番';
+        const activeClass = idx === activeIdx ? 'bg-[var(--bg-pill)]' : '';
+        return `
+          <a
+            href="${escapeHtml(item.url)}"
+            data-search-idx="${idx}"
+            class="search-item block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[var(--bg-pill)] ${activeClass}"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-sm font-medium text-[var(--text-heading)]">${escapeHtml(item.title)}</span>
+              <span class="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] text-[var(--accent)]">${badge}</span>
+            </div>
+            <p class="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">${escapeHtml(item.subtitle)}</p>
+            <div class="mt-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+              <span>${escapeHtml(item.date)}</span>
+              <span>·</span>
+              <span>${escapeHtml(item.meta)}</span>
+            </div>
+          </a>
+        `;
+      })
+      .join('');
+  }
+
+  function updateActiveHighlight() {
+    if (!resultsEl) return;
+    resultsEl.querySelectorAll<HTMLAnchorElement>('.search-item').forEach((node, idx) => {
+      node.classList.toggle('bg-[var(--bg-pill)]', idx === activeIdx);
+      if (idx === activeIdx) node.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  async function openModal() {
+    if (!modal || !input) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    input.focus();
+    try {
+      await ensureIndex();
+      renderResults(input.value);
+    } catch {
+      if (resultsEl) {
+        resultsEl.innerHTML =
+          '<p class="px-3 py-8 text-center text-sm text-[var(--text-muted)]">索引加载失败，请刷新重试</p>';
+      }
+    }
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  window.addEventListener('open-site-search', () => {
+    void openModal();
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  input?.addEventListener('input', () => {
+    renderResults(input.value);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (modal?.classList.contains('hidden')) {
+        void openModal();
+      } else {
+        closeModal();
+      }
+      return;
+    }
+
+    if (modal?.classList.contains('hidden')) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+    } else if (e.key === 'ArrowDown' && currentMatches.length > 0) {
+      e.preventDefault();
+      activeIdx = (activeIdx + 1) % currentMatches.length;
+      updateActiveHighlight();
+    } else if (e.key === 'ArrowUp' && currentMatches.length > 0) {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+      updateActiveHighlight();
+    } else if (e.key === 'Enter' && activeIdx >= 0 && currentMatches[activeIdx]) {
+      e.preventDefault();
+      window.location.href = currentMatches[activeIdx].url;
+    }
+  });
+</script>

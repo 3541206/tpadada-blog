@@ -1,0 +1,131 @@
+---
+export interface Props {
+  variant: 'home' | 'inner';
+  image: string;
+  title?: string;
+  quotes?: string[];
+  subtitle?: string;
+}
+
+const { variant, image, title, quotes = [], subtitle } = Astro.props;
+const isHome = variant === 'home';
+const initialQuote = quotes[0] ?? subtitle ?? '';
+---
+
+<section
+  class:list={[
+    'relative w-full overflow-hidden select-none',
+    isHome
+      ? 'h-[74vh] min-h-[450px] max-h-[720px]'
+      : 'h-[38vh] min-h-[270px] max-h-[380px]',
+  ]}
+>
+  <img
+    src={image}
+    alt={title ?? '风景头图'}
+    class="absolute inset-0 h-full w-full object-cover object-center"
+    loading="eager"
+    decoding="async"
+  />
+  <div
+    class="absolute inset-0"
+    style="background: var(--hero-overlay);"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class:list={[
+      'relative z-10 mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-6 text-center text-white',
+      isHome ? 'pb-12 pt-14' : 'pb-10 pt-16',
+    ]}
+  >
+    {
+      isHome ? (
+        <h1 class="font-editorial text-2xl font-medium tracking-wide drop-shadow-sm sm:text-4xl">
+          <span
+            id="hero-typewriter"
+            data-quotes={JSON.stringify(quotes)}
+          >{initialQuote}</span><span class="typing-cursor" aria-hidden="true">_</span>
+        </h1>
+      ) : (
+        <>
+          {title && (
+            <h1 class="font-editorial text-2xl font-semibold tracking-wide drop-shadow-sm sm:text-3xl md:text-4xl">
+              {title}
+            </h1>
+          )}
+          {subtitle && (
+            <p class="mt-3 max-w-2xl text-sm text-white/90 drop-shadow-sm sm:text-base">
+              {subtitle}
+            </p>
+          )}
+          <slot name="meta" />
+        </>
+      )
+    }
+
+    {
+      isHome && (
+        <a
+          href="#board"
+          aria-label="向下滚动阅读"
+          class="absolute bottom-20 inline-flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition-transform duration-300 hover:translate-y-1 hover:text-white"
+        >
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </a>
+      )
+    }
+  </div>
+</section>
+
+{
+  isHome && (
+    <script>
+      const el = document.getElementById('hero-typewriter');
+      if (el) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let quotes: string[] = [];
+        try {
+          quotes = JSON.parse(el.dataset.quotes || '[]');
+        } catch {}
+
+        if (!reduced && quotes.length > 0) {
+          let quoteIdx = 0;
+          let charIdx = quotes[0].length;
+          let deleting = false;
+
+          const tick = () => {
+            const current = quotes[quoteIdx] || '';
+            if (!deleting) {
+              if (charIdx < current.length) {
+                charIdx++;
+                el.textContent = current.slice(0, charIdx);
+                window.setTimeout(tick, 95);
+              } else {
+                deleting = true;
+                window.setTimeout(tick, 2800);
+              }
+            } else {
+              if (charIdx > 0) {
+                charIdx--;
+                el.textContent = current.slice(0, charIdx);
+                window.setTimeout(tick, 42);
+              } else {
+                deleting = false;
+                quoteIdx = (quoteIdx + 1) % quotes.length;
+                window.setTimeout(tick, 380);
+              }
+            }
+          };
+
+          window.setTimeout(() => {
+            deleting = true;
+            tick();
+          }, 3000);
+        }
+      }
+    </script>
+  )
+}

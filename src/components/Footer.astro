@@ -1,0 +1,20 @@
+---
+import { siteConfig } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-14 pb-10 pt-4 text-center text-xs text-[var(--text-muted)]">
+  <div class="mx-auto flex max-w-5xl flex-col items-center gap-2 px-4">
+    <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <span class="font-medium text-[var(--text-primary)]">{siteConfig.title}</span>
+      <span>·</span>
+      <span>© {year} {siteConfig.author}</span>
+      <span>·</span>
+      <a href="/rss.xml" class="transition-colors hover:text-[var(--accent)]">RSS 订阅</a>
+      <span>·</span>
+      <a href="/about" class="transition-colors hover:text-[var(--accent)]">关于与友链</a>
+    </p>
+    <p class="opacity-80">Built with Astro · 安静记录喜欢的世界</p>
+  </div>
+</footer>
