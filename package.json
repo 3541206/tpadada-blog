@@ -8,6 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "media:enrich": "node scripts/enrich-media.mjs",
+    "cf-typegen": "wrangler types",
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
