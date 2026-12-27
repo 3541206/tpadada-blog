@@ -36,21 +36,18 @@
 
     <div class="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--text-muted)]">
       <span>↑ ↓ 选择 · Enter 打开</span>
-      <span>本地即时搜索</span>
+      <span>本地 + Bangumi 检索</span>
     </div>
   </div>
 </div>
 
 <script>
-  interface SearchRecord {
-    kind: 'post' | 'media';
-    title: string;
-    subtitle: string;
-    url: string;
-    date: string;
-    tags: string[];
-    meta: string;
-  }
+  import {
+    escapeHtml,
+    fetchLiveMediaApi,
+    mediaItemToSearchRecord,
+    type ClientSearchRecord,
+  } from '../lib/media-client';
 
   const modal = document.getElementById('search-modal');
   const dialogPanel = document.getElementById('search-dialog-panel');
@@ -58,28 +55,40 @@
   const resultsEl = document.getElementById('search-results');
   const closeBtn = document.getElementById('close-search-btn');
 
-  let records: SearchRecord[] | null = null;
+  let records: ClientSearchRecord[] | null = null;
   let loadError = false;
   let activeIdx = -1;
-  let currentMatches: SearchRecord[] = [];
+  let currentMatches: ClientSearchRecord[] = [];
   let previousFocus: HTMLElement | null = null;
 
-  function escapeHtml(text: string): string {
-    return text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  async function ensureIndex(): Promise<SearchRecord[]> {
+  async function ensureIndex(): Promise<ClientSearchRecord[]> {
     if (records) return records;
     loadError = false;
     try {
-      const res = await fetch('/search.json');
-      if (!res.ok) throw new Error('Failed to load search index');
-      records = (await res.json()) as SearchRecord[];
+      const [staticRes, liveRes] = await Promise.all([
+        fetch('/search.json'),
+        fetchLiveMediaApi().catch(() => ({ ok: false, username: '', items: [] })),
+      ]);
+      if (!staticRes.ok) throw new Error('Failed to load search index');
+      const staticRecords = (await staticRes.json()) as ClientSearchRecord[];
+
+      if (liveRes.ok && liveRes.items.length > 0) {
+        const nonDemoStatic = staticRecords.filter(
+          (r) => !(r.kind === 'media' && r.isDemo === true),
+        );
+        const existingTitles = new Set(
+          nonDemoStatic
+            .filter((r) => r.kind === 'media')
+            .map((r) => r.title.replace(/\s+/g, '').toLowerCase()),
+        );
+        const liveRecords = liveRes.items
+          .map(mediaItemToSearchRecord)
+          .filter((r) => !existingTitles.has(r.title.replace(/\s+/g, '').toLowerCase()));
+        records = [...nonDemoStatic, ...liveRecords];
+      } else {
+        records = staticRecords;
+      }
+
       return records;
     } catch (err) {
       loadError = true;
@@ -87,7 +96,7 @@
     }
   }
 
-  function filterRecords(list: SearchRecord[], query: string): SearchRecord[] {
+  function filterRecords(list: ClientSearchRecord[], query: string): ClientSearchRecord[] {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return [];
     const tokens = normalized.split(/\s+/).filter(Boolean);

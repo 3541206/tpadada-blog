@@ -8,54 +8,78 @@ import { computeMediaStats } from '../lib/media';
 
 const items = [...getMediaItems()].sort((a, b) => b.date.localeCompare(a.date));
 const stats = computeMediaStats(items);
+const initialPage = items.slice(0, 24);
+const safeSeedJson = JSON.stringify(items).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
   title="书影追番"
-  description={`记录了 ${stats.anime} 部番剧、${stats.movie} 部电影、${stats.book} 本书。`}
+  description={`记录了 ${stats.anime} 部番剧、${stats.movie} 部影视、${stats.novel} 本小说、${stats.manga} 部漫画。`}
   hasHero={true}
 >
   <HeroBanner
     variant="inner"
     image={siteConfig.heroInnerImage}
     title="书影 · 追番"
-    subtitle={`共记录 ${stats.anime} 部番剧 · ${stats.movie} 部电影 · ${stats.book} 本书`}
+    subtitle={`共记录 ${stats.anime} 部番剧 · ${stats.movie} 部影视 · ${stats.novel} 本小说 · ${stats.manga} 部漫画`}
   />
 
   <div id="board" class="relative z-10 mx-auto -mt-12 max-w-5xl scroll-mt-24 px-4 sm:px-6">
     <div class="board-surface p-6 sm:p-10">
       <!-- Dual-axis filter bar -->
       <div class="space-y-3 border-b border-[var(--border-subtle)] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-          <span class="mr-1 font-medium text-[var(--text-muted)]">媒介</span>
-          <button type="button" data-filter-type="all" aria-pressed="true" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-            全部 ({stats.total})
-          </button>
-          <button type="button" data-filter-type="anime" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-            追番 ({stats.anime})
-          </button>
-          <button type="button" data-filter-type="movie" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-            电影 ({stats.movie})
-          </button>
-          <button type="button" data-filter-type="book" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-            书籍 ({stats.book})
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm" role="group" aria-label="按媒介筛选">
+            <span class="mr-1 font-medium text-[var(--text-muted)]">媒介</span>
+            <button type="button" data-filter-type="all" aria-pressed="true" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              全部 (<span data-count-type="all">{stats.total}</span>)
+            </button>
+            <button type="button" data-filter-type="anime" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              追番 (<span data-count-type="anime">{stats.anime}</span>)
+            </button>
+            <button type="button" data-filter-type="movie" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              影视 (<span data-count-type="movie">{stats.movie}</span>)
+            </button>
+            <button type="button" data-filter-type="novel" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              小说 (<span data-count-type="novel">{stats.novel}</span>)
+            </button>
+            <button type="button" data-filter-type="manga" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              漫画 (<span data-count-type="manga">{stats.manga}</span>)
+            </button>
+          </div>
+
+          <!-- Quiet Bangumi sync badge + manual refresh -->
+          <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span id="bangumi-sync-status">正在同步 Bangumi...</span>
+            <button
+              type="button"
+              id="bangumi-refresh-btn"
+              title="手动刷新 Bangumi 收藏（60 秒冷却）"
+              aria-label="手动刷新 Bangumi 收藏"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-pill)] text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按进度筛选">
             <span class="mr-1 font-medium text-[var(--text-muted)]">进度</span>
             <button type="button" data-filter-status="all" aria-pressed="true" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
               全部
             </button>
             <button type="button" data-filter-status="doing" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-              在看·在读 ({stats.doing})
+              在看·在读 (<span data-count-status="doing">{stats.doing}</span>)
             </button>
             <button type="button" data-filter-status="wish" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-              想看·想读 ({stats.wish})
+              想看·想读 (<span data-count-status="wish">{stats.wish}</span>)
             </button>
             <button type="button" data-filter-status="done" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
-              已看·已读 ({stats.done})
+              已看·已读 (<span data-count-status="done">{stats.done}</span>)
             </button>
           </div>
 
@@ -67,7 +91,17 @@ const stats = computeMediaStats(items);
 
       <!-- Media grid -->
       <div id="media-shelf-grid" class="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => <MediaCard item={item} compact={false} />)}
+        {initialPage.map((item) => <MediaCard item={item} compact={false} />)}
+      </div>
+
+      <div id="media-load-more-wrap" class="mt-8 hidden text-center">
+        <button
+          type="button"
+          id="media-load-more-btn"
+          class="rounded-full bg-[var(--bg-pill)] px-6 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--accent)] hover:text-white"
+        >
+          加载更多
+        </button>
       </div>
 
       <p
@@ -76,6 +110,8 @@ const stats = computeMediaStats(items);
       >
         当前筛选条件下还没有记录，换个维度看看吧。
       </p>
+
+      <script id="media-shelf-seed" type="application/json" set:html={safeSeedJson} />
     </div>
   </div>
 </BaseLayout>
@@ -95,28 +131,94 @@ const stats = computeMediaStats(items);
 </style>
 
 <script>
+  import {
+    buildMediaCardHtml,
+    computeClientStats,
+    fetchLiveMediaApi,
+    mergeClientMedia,
+    type ClientMediaItem,
+  } from '../lib/media-client';
+
+  const BATCH_SIZE = 24;
   const typeBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-type]');
   const statusBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-status]');
-  const cards = document.querySelectorAll<HTMLElement>('#media-shelf-grid [data-media-card]');
+  const grid = document.getElementById('media-shelf-grid');
   const countEl = document.getElementById('media-visible-count');
   const emptyEl = document.getElementById('media-empty-state');
+  const loadMoreWrap = document.getElementById('media-load-more-wrap');
+  const loadMoreBtn = document.getElementById('media-load-more-btn');
+  const syncStatusEl = document.getElementById('bangumi-sync-status');
+  const refreshBtn = document.getElementById('bangumi-refresh-btn');
+  const seedEl = document.getElementById('media-shelf-seed');
+
+  let localItems: ClientMediaItem[] = [];
+  try {
+    localItems = JSON.parse(seedEl?.textContent || '[]') as ClientMediaItem[];
+  } catch {}
+
+  let allItems: ClientMediaItem[] = localItems;
+  let visibleLimit = BATCH_SIZE;
 
   const params = new URLSearchParams(window.location.search);
-  const validTypes = new Set(['all', 'anime', 'movie', 'book']);
+  const rawType = params.get('type') === 'book' ? 'novel' : (params.get('type') || '');
+  const validTypes = new Set(['all', 'anime', 'movie', 'novel', 'manga']);
   const validStatuses = new Set(['all', 'doing', 'wish', 'done']);
 
-  let selectedType = validTypes.has(params.get('type') || '') ? (params.get('type') as string) : 'all';
+  let selectedType = validTypes.has(rawType) ? rawType : 'all';
   let selectedStatus = validStatuses.has(params.get('status') || '') ? (params.get('status') as string) : 'all';
 
-  function applyMediaFilters(syncUrl = false) {
-    let visible = 0;
-    cards.forEach((card) => {
-      const okType = selectedType === 'all' || card.dataset.type === selectedType;
-      const okStatus = selectedStatus === 'all' || card.dataset.status === selectedStatus;
-      const show = okType && okStatus;
-      card.classList.toggle('hidden', !show);
-      if (show) visible++;
+  function updateCountsUI() {
+    const stats = computeClientStats(allItems);
+    const typeCounts: Record<string, number> = {
+      all: stats.total,
+      anime: stats.anime,
+      movie: stats.movie,
+      novel: stats.novel,
+      manga: stats.manga,
+    };
+    for (const [key, val] of Object.entries(typeCounts)) {
+      const el = document.querySelector(`[data-count-type="${key}"]`);
+      if (el) el.textContent = String(val);
+    }
+
+    const typeFiltered = allItems.filter((i) => selectedType === 'all' || i.type === selectedType);
+    const statusStats = computeClientStats(typeFiltered);
+    const statusCounts: Record<string, number> = {
+      doing: statusStats.doing,
+      wish: statusStats.wish,
+      done: statusStats.done,
+    };
+    for (const [key, val] of Object.entries(statusCounts)) {
+      const el = document.querySelector(`[data-count-status="${key}"]`);
+      if (el) el.textContent = String(val);
+    }
+
+    const heroSub = document.querySelector('section p');
+    if (heroSub && heroSub.textContent?.includes('共记录')) {
+      heroSub.textContent = `共记录 ${stats.anime} 部番剧 · ${stats.movie} 部影视 · ${stats.novel} 本小说 · ${stats.manga} 部漫画`;
+    }
+  }
+
+  function renderShelf(syncUrl = false) {
+    if (!grid) return;
+
+    const matching = allItems.filter((item) => {
+      const okType = selectedType === 'all' || item.type === selectedType;
+      const okStatus = selectedStatus === 'all' || item.status === selectedStatus;
+      return okType && okStatus;
     });
+
+    // Ensure deep-linked hash card is included in the initial rendered slice
+    const targetHash = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+    if (targetHash) {
+      const targetIdx = matching.findIndex((item) => item.id === targetHash);
+      if (targetIdx >= visibleLimit) {
+        visibleLimit = targetIdx + 1;
+      }
+    }
+
+    const sliced = matching.slice(0, visibleLimit);
+    grid.innerHTML = sliced.map((item) => buildMediaCardHtml(item, false)).join('');
 
     typeBtns.forEach((b) =>
       b.setAttribute('aria-pressed', b.dataset.filterType === selectedType ? 'true' : 'false'),
@@ -125,8 +227,14 @@ const stats = computeMediaStats(items);
       b.setAttribute('aria-pressed', b.dataset.filterStatus === selectedStatus ? 'true' : 'false'),
     );
 
-    if (countEl) countEl.textContent = `共显示 ${visible} 条记录`;
-    emptyEl?.classList.toggle('hidden', visible > 0);
+    if (countEl) countEl.textContent = `共显示 ${matching.length} 条记录`;
+    emptyEl?.classList.toggle('hidden', matching.length > 0);
+    loadMoreWrap?.classList.toggle('hidden', matching.length <= visibleLimit);
+    if (loadMoreBtn && matching.length > visibleLimit) {
+      loadMoreBtn.textContent = `加载更多（剩余 ${matching.length - visibleLimit} 条）`;
+    }
+
+    updateCountsUI();
 
     if (syncUrl) {
       const next = new URL(window.location.href);
@@ -138,19 +246,53 @@ const stats = computeMediaStats(items);
     }
   }
 
+  async function syncBangumi(forceRefresh = false) {
+    if (syncStatusEl) syncStatusEl.textContent = forceRefresh ? '正在刷新 Bangumi...' : '正在同步 Bangumi...';
+    const res = await fetchLiveMediaApi(forceRefresh);
+    if (res.ok && res.items.length > 0) {
+      allItems = mergeClientMedia(localItems, res.items);
+      visibleLimit = BATCH_SIZE;
+      renderShelf(false);
+      if (syncStatusEl) {
+        const suffix = res.truncated ? '（近期同步）' : '';
+        syncStatusEl.textContent = `已同步 Bangumi · @${res.username}${suffix}`;
+      }
+      if (window.location.hash) {
+        const targetEl = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        targetEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (res.ok && res.items.length === 0) {
+      if (syncStatusEl) syncStatusEl.textContent = `Bangumi @${res.username} 暂无公开收藏（显示本地清单）`;
+    } else {
+      if (syncStatusEl) syncStatusEl.textContent = '展示本地清单';
+    }
+  }
+
   typeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedType = btn.dataset.filterType || 'all';
-      applyMediaFilters(true);
+      visibleLimit = BATCH_SIZE;
+      renderShelf(true);
     });
   });
 
   statusBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedStatus = btn.dataset.filterStatus || 'all';
-      applyMediaFilters(true);
+      visibleLimit = BATCH_SIZE;
+      renderShelf(true);
     });
   });
 
-  applyMediaFilters(false);
+  loadMoreBtn?.addEventListener('click', () => {
+    visibleLimit += BATCH_SIZE;
+    renderShelf(false);
+  });
+
+  refreshBtn?.addEventListener('click', () => {
+    void syncBangumi(true);
+  });
+
+  renderShelf(false);
+  void syncBangumi(false);
 </script>

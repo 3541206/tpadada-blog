@@ -8,6 +8,8 @@ export interface Props {
 
 const { items } = Astro.props;
 const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+const initialVisible = sorted.slice(0, 4);
+const safeSeedJson = JSON.stringify(sorted).replace(/</g, '\\u003c');
 ---
 
 <section class="mt-8 border-t border-[var(--border-subtle)] pt-8" aria-labelledby="recent-media-heading">
@@ -17,54 +19,41 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
         近期书影 · 追番
       </h2>
       <a
-        href="/media"
+        href="/media/"
         class="text-xs font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
       >
         查看全部 →
       </a>
     </div>
 
-    <div class="flex items-center gap-1 rounded-full bg-[var(--bg-pill)] p-1 text-xs" role="group" aria-label="近期书影筛选">
-      <button
-        type="button"
-        data-strip-tab="all"
-        aria-pressed="true"
-        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
-      >
+    <div class="flex flex-wrap items-center gap-1 rounded-full bg-[var(--bg-pill)] p-1 text-xs" role="group" aria-label="近期书影筛选">
+      <button type="button" data-strip-tab="all" aria-pressed="true" class="strip-tab rounded-full px-3 py-1 font-medium transition-colors">
         全部
       </button>
-      <button
-        type="button"
-        data-strip-tab="anime"
-        aria-pressed="false"
-        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
-      >
+      <button type="button" data-strip-tab="anime" aria-pressed="false" class="strip-tab rounded-full px-3 py-1 font-medium transition-colors">
         追番
       </button>
-      <button
-        type="button"
-        data-strip-tab="book-movie"
-        aria-pressed="false"
-        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
-      >
-        书影
+      <button type="button" data-strip-tab="movie" aria-pressed="false" class="strip-tab rounded-full px-3 py-1 font-medium transition-colors">
+        影视
+      </button>
+      <button type="button" data-strip-tab="novel" aria-pressed="false" class="strip-tab rounded-full px-3 py-1 font-medium transition-colors">
+        小说
+      </button>
+      <button type="button" data-strip-tab="manga" aria-pressed="false" class="strip-tab rounded-full px-3 py-1 font-medium transition-colors">
+        漫画
       </button>
     </div>
   </div>
 
   <div id="recent-media-grid" class="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
-    {
-      sorted.map((item, idx) => (
-        <div
-          data-strip-item
-          data-type={item.type}
-          class:list={[idx >= 4 && 'hidden']}
-        >
-          <MediaCard item={item} compact={true} />
-        </div>
-      ))
-    }
+    {initialVisible.map((item) => <MediaCard item={item} compact={true} />)}
   </div>
+
+  <p id="recent-media-empty" class="hidden py-8 text-center text-xs text-[var(--text-muted)]">
+    当前分类下暂时还没有记录，去「书影追番」看看其他品类吧。
+  </p>
+
+  <script id="recent-media-seed" type="application/json" set:html={safeSeedJson} />
 </section>
 
 <style>
@@ -81,34 +70,57 @@ const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
 </style>
 
 <script>
+  import {
+    buildMediaCardHtml,
+    fetchLiveMediaApi,
+    mergeClientMedia,
+    type ClientMediaItem,
+  } from '../lib/media-client';
+
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-strip-tab]');
-  const cards = document.querySelectorAll<HTMLElement>('[data-strip-item]');
+  const grid = document.getElementById('recent-media-grid');
+  const emptyEl = document.getElementById('recent-media-empty');
+  const seedEl = document.getElementById('recent-media-seed');
 
-  function applyStripFilter(filter: string) {
-    let shown = 0;
-    cards.forEach((card) => {
-      const type = card.dataset.type || '';
-      const matches =
-        filter === 'all' ||
-        (filter === 'anime' && type === 'anime') ||
-        (filter === 'book-movie' && (type === 'book' || type === 'movie'));
+  let localItems: ClientMediaItem[] = [];
+  try {
+    localItems = JSON.parse(seedEl?.textContent || '[]') as ClientMediaItem[];
+  } catch {}
 
-      if (matches && shown < 4) {
-        card.classList.remove('hidden');
-        shown++;
-      } else {
-        card.classList.add('hidden');
-      }
-    });
+  let activeItems: ClientMediaItem[] = localItems;
+  let currentFilter = 'all';
+
+  function renderStrip() {
+    if (!grid) return;
+    const filtered = activeItems
+      .filter((item) => currentFilter === 'all' || item.type === currentFilter)
+      .slice(0, 4);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      emptyEl?.classList.remove('hidden');
+    } else {
+      emptyEl?.classList.add('hidden');
+      grid.innerHTML = filtered.map((item) => buildMediaCardHtml(item, true)).join('');
+    }
 
     tabs.forEach((tab) => {
-      tab.setAttribute('aria-pressed', tab.dataset.stripTab === filter ? 'true' : 'false');
+      tab.setAttribute('aria-pressed', tab.dataset.stripTab === currentFilter ? 'true' : 'false');
     });
   }
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      applyStripFilter(tab.dataset.stripTab || 'all');
+      currentFilter = tab.dataset.stripTab || 'all';
+      renderStrip();
     });
+  });
+
+  // Live Bangumi hydration without blocking first paint
+  void fetchLiveMediaApi().then((res) => {
+    if (res.ok && res.items.length > 0) {
+      activeItems = mergeClientMedia(localItems, res.items);
+      renderStrip();
+    }
   });
 </script>

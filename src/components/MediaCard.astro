@@ -89,10 +89,22 @@ const hasLongComment = item.comment.length > 24;
         }
       </h3>
       {
-        compact && (
+        compact ? (
           <span class="shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)]">
             {statusLabel}
           </span>
+        ) : (
+          item.bangumiId && (
+            <a
+              href={`https://bgm.tv/subject/${item.bangumiId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="shrink-0 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+              title="在 Bangumi 查看词条"
+            >
+              BGM ↗
+            </a>
+          )
         )
       }
     </div>
@@ -136,27 +148,29 @@ const hasLongComment = item.comment.length > 24;
     {
       !compact && (
         <>
-          <div class="mt-1.5">
-            <p
-              data-media-comment
-              class:list={[
-                'text-xs leading-relaxed text-[var(--text-primary)]/90',
-                hasLongComment && 'line-clamp-2',
-              ]}
-            >
-              {item.comment}
-            </p>
-            {hasLongComment && (
-              <button
-                type="button"
-                data-comment-toggle
-                aria-expanded="false"
-                class="mt-1 text-[11px] font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+          {item.comment && (
+            <div class="mt-1.5">
+              <p
+                data-media-comment
+                class:list={[
+                  'text-xs leading-relaxed text-[var(--text-primary)]/90',
+                  hasLongComment && 'line-clamp-2',
+                ]}
               >
-                展开短评
-              </button>
-            )}
-          </div>
+                {item.comment}
+              </p>
+              {hasLongComment && (
+                <button
+                  type="button"
+                  data-comment-toggle
+                  aria-expanded="false"
+                  class="mt-1 text-[11px] font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+                >
+                  展开短评
+                </button>
+              )}
+            </div>
+          )}
           <div class="mt-auto flex flex-wrap items-center justify-between gap-1.5 pt-2.5 text-[11px] text-[var(--text-muted)]">
             <time datetime={item.date} class="tabular-nums">{item.date}</time>
             <div class="flex flex-wrap gap-1">
