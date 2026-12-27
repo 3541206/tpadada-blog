@@ -98,19 +98,23 @@ describe('dist build integrity', () => {
     }
   });
 
-  it('uses valid ARIA group/pressed controls, clickable strip links, scroll margins, and expandable media comments', () => {
+  it('uses valid ARIA group/pressed controls, clickable strip links, scroll margins, 4 media categories, and expandable media comments', () => {
     const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
     expect(indexHtml).not.toContain('role="tablist"');
     expect(indexHtml).toContain('aria-pressed="true"');
     expect(indexHtml).toMatch(/id="board"[^>]*scroll-mt-24/);
-    expect(indexHtml).toContain('/media/?type=book#baron-in-the-trees');
+    expect(indexHtml).toContain('/media/?type=novel#baron-in-the-trees');
 
     const mediaHtml = fs.readFileSync(path.join(distDir, 'media/index.html'), 'utf8');
     expect(mediaHtml).toMatch(/id="frieren"[^>]*scroll-mt-24/);
     expect(mediaHtml).toContain('data-comment-toggle');
+    expect(mediaHtml).toContain('data-filter-type="anime"');
+    expect(mediaHtml).toContain('data-filter-type="movie"');
+    expect(mediaHtml).toContain('data-filter-type="novel"');
+    expect(mediaHtml).toContain('data-filter-type="manga"');
   });
 
-  it('guards SearchModal against IME Enter, closes on same-page hash jump, traps/restores focus, and enables Wrangler observability', () => {
+  it('guards SearchModal against IME Enter, closes on same-page hash jump, traps/restores focus, and configures Worker KV + observability', () => {
     const searchModalSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/SearchModal.astro'),
       'utf8',
@@ -121,7 +125,18 @@ describe('dist build integrity', () => {
     expect(searchModalSrc).toMatch(/\.search-item[\s\S]*closeModal\(\)/);
 
     const wranglerRaw = fs.readFileSync(path.resolve(process.cwd(), 'wrangler.jsonc'), 'utf8');
-    const wrangler = JSON.parse(wranglerRaw) as { observability?: { enabled?: boolean } };
+    const wrangler = JSON.parse(wranglerRaw) as {
+      main?: string;
+      assets?: { run_worker_first?: string[] };
+      kv_namespaces?: Array<{ binding: string; id: string }>;
+      vars?: { BANGUMI_USERNAME?: string };
+      observability?: { enabled?: boolean; traces?: { enabled?: boolean } };
+    };
+    expect(wrangler.main).toBe('worker/index.ts');
+    expect(wrangler.assets?.run_worker_first).toEqual(['/api/*']);
+    expect(wrangler.kv_namespaces?.some((ns) => ns.binding === 'MEDIA_CACHE' && ns.id.length > 0)).toBe(true);
+    expect(wrangler.vars?.BANGUMI_USERNAME).toBe('1287062');
     expect(wrangler.observability?.enabled).toBe(true);
+    expect(wrangler.observability?.traces?.enabled).toBe(true);
   });
 });
