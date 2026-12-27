@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="页面未找到" hasHero={false}>
+  <div class="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 sm:pt-32">
+    <div class="board-surface px-6 py-16 text-center sm:px-10">
+      <p class="font-mono text-sm tracking-[0.25em] text-[var(--accent)]">404</p>
+      <h1 class="font-editorial mt-3 text-2xl font-semibold text-[var(--text-heading)] sm:text-3xl">
+        这里也许真的是一片空白
+      </h1>
+      <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+        你要找的页面已经搬走，或者它原本就还没有被写下来。
+      </p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
+        <a
+          href="/"
+          class="rounded-full bg-[var(--accent)] px-5 py-2 font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+        >
+          回到首页
+        </a>
+        <a
+          href="/archives"
+          class="rounded-full bg-[var(--bg-pill)] px-5 py-2 font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
+        >
+          翻翻归档
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

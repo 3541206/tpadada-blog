@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import MediaCard from '../components/MediaCard.astro';
+import { siteConfig } from '../config/site';
+import { getMediaItems } from '../lib/content';
+import { computeMediaStats } from '../lib/media';
+
+const items = [...getMediaItems()].sort((a, b) => b.date.localeCompare(a.date));
+const stats = computeMediaStats(items);
+---
+
+<BaseLayout
+  title="书影追番"
+  description={`记录了 ${stats.anime} 部番剧、${stats.movie} 部电影、${stats.book} 本书。`}
+  hasHero={true}
+>
+  <HeroBanner
+    variant="inner"
+    image={siteConfig.heroInnerImage}
+    title="书影 · 追番"
+    subtitle={`共记录 ${stats.anime} 部番剧 · ${stats.movie} 部电影 · ${stats.book} 本书`}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-12 max-w-5xl px-4 sm:px-6">
+    <div class="board-surface p-6 sm:p-10">
+      <!-- Dual-axis filter bar -->
+      <div class="space-y-3 border-b border-[var(--border-subtle)] pb-6">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="mr-1 font-medium text-[var(--text-muted)]">媒介</span>
+          <button type="button" data-filter-type="all" aria-pressed="true" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+            全部 ({stats.total})
+          </button>
+          <button type="button" data-filter-type="anime" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+            追番 ({stats.anime})
+          </button>
+          <button type="button" data-filter-type="movie" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+            电影 ({stats.movie})
+          </button>
+          <button type="button" data-filter-type="book" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+            书籍 ({stats.book})
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="mr-1 font-medium text-[var(--text-muted)]">进度</span>
+            <button type="button" data-filter-status="all" aria-pressed="true" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              全部
+            </button>
+            <button type="button" data-filter-status="doing" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              在看·在读 ({stats.doing})
+            </button>
+            <button type="button" data-filter-status="wish" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              想看·想读 ({stats.wish})
+            </button>
+            <button type="button" data-filter-status="done" aria-pressed="false" class="filter-pill rounded-full px-3.5 py-1.5 font-medium transition-colors">
+              已看·已读 ({stats.done})
+            </button>
+          </div>
+
+          <span id="media-visible-count" class="text-xs text-[var(--text-muted)]">
+            共显示 {stats.total} 条记录
+          </span>
+        </div>
+      </div>
+
+      <!-- Media grid -->
+      <div id="media-shelf-grid" class="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => <MediaCard item={item} compact={false} />)}
+      </div>
+
+      <p
+        id="media-empty-state"
+        class="hidden py-14 text-center text-sm text-[var(--text-muted)]"
+      >
+        当前筛选条件下还没有记录，换个维度看看吧。
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .filter-pill[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+  .filter-pill[aria-pressed="false"] {
+    background-color: var(--bg-pill);
+    color: var(--text-primary);
+  }
+  .filter-pill[aria-pressed="false"]:hover {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const typeBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-type]');
+  const statusBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-status]');
+  const cards = document.querySelectorAll<HTMLElement>('#media-shelf-grid [data-media-card]');
+  const countEl = document.getElementById('media-visible-count');
+  const emptyEl = document.getElementById('media-empty-state');
+
+  const params = new URLSearchParams(window.location.search);
+  const validTypes = new Set(['all', 'anime', 'movie', 'book']);
+  const validStatuses = new Set(['all', 'doing', 'wish', 'done']);
+
+  let selectedType = validTypes.has(params.get('type') || '') ? (params.get('type') as string) : 'all';
+  let selectedStatus = validStatuses.has(params.get('status') || '') ? (params.get('status') as string) : 'all';
+
+  function applyMediaFilters(syncUrl = false) {
+    let visible = 0;
+    cards.forEach((card) => {
+      const okType = selectedType === 'all' || card.dataset.type === selectedType;
+      const okStatus = selectedStatus === 'all' || card.dataset.status === selectedStatus;
+      const show = okType && okStatus;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    typeBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.filterType === selectedType ? 'true' : 'false'),
+    );
+    statusBtns.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.filterStatus === selectedStatus ? 'true' : 'false'),
+    );
+
+    if (countEl) countEl.textContent = `共显示 ${visible} 条记录`;
+    emptyEl?.classList.toggle('hidden', visible > 0);
+
+    if (syncUrl) {
+      const next = new URL(window.location.href);
+      if (selectedType === 'all') next.searchParams.delete('type');
+      else next.searchParams.set('type', selectedType);
+      if (selectedStatus === 'all') next.searchParams.delete('status');
+      else next.searchParams.set('status', selectedStatus);
+      window.history.replaceState({}, '', next.toString());
+    }
+  }
+
+  typeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedType = btn.dataset.filterType || 'all';
+      applyMediaFilters(true);
+    });
+  });
+
+  statusBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedStatus = btn.dataset.filterStatus || 'all';
+      applyMediaFilters(true);
+    });
+  });
+
+  applyMediaFilters(false);
+</script>

@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import { siteConfig } from '../config/site';
+---
+
+<BaseLayout title="关于" description={`关于 ${siteConfig.author} 与「${siteConfig.title}」。`} hasHero={true}>
+  <HeroBanner
+    variant="inner"
+    image={siteConfig.heroInnerImage}
+    subtitle={siteConfig.subtitle}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-12 max-w-4xl px-4 sm:px-6">
+    <div class="board-surface px-6 pb-10 pt-0 sm:px-10">
+      <!-- Straddling circular avatar -->
+      <div class="flex flex-col items-center text-center">
+        <img
+          src={siteConfig.avatar}
+          alt={siteConfig.author}
+          class="-mt-16 h-28 w-28 rounded-full border-4 border-[var(--bg-board)] bg-[var(--bg-elevated)] object-cover shadow-lg sm:-mt-18 sm:h-32 sm:w-32"
+        />
+        <h1 class="mt-4 text-2xl font-bold text-[var(--text-heading)]">{siteConfig.author}</h1>
+        <p class="mt-1.5 max-w-lg text-sm text-[var(--text-muted)]">{siteConfig.signature}</p>
+
+        <!-- Monochrome social icon links -->
+        <div class="mt-4 flex items-center justify-center gap-2.5">
+          {
+            siteConfig.socials.map((social) => (
+              <a
+                href={social.href}
+                target={social.href.startsWith('http') ? '_blank' : undefined}
+                rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                aria-label={social.label}
+                title={social.label}
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-pill)] text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+              >
+                {social.icon === 'github' ? (
+                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                  </svg>
+                ) : (
+                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 11a9 9 0 0 1 9 9" />
+                    <path d="M4 4a16 16 0 0 1 16 16" />
+                    <circle cx="5" cy="19" r="1" />
+                  </svg>
+                )}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Bio prose -->
+      <div class="prose-quiet mx-auto mt-8 border-t border-[var(--border-subtle)] pt-8">
+        <h2>关于这里</h2>
+        <p>
+          欢迎来到<strong>「{siteConfig.title}」</strong>。这是一个不急不躁的个人小窝，用来收放平时写下的随笔、零碎笔记，以及看过的番剧、电影与翻完的书。
+        </p>
+        <p>
+          相比热闹的社交信息流，这里更像一间安静的书房——白天是清透的浅灰与白纸，夜里可以一键切到柔和的暗色模式。偶尔更新，也欢迎随时留白。
+        </p>
+
+        <h2>建站说明</h2>
+        <ul>
+          <li>基于 Astro 纯静态构建，搭配本地搜索与 RSS 订阅；</li>
+          <li>所有随笔使用 Markdown 撰写，书影与追番收在独立数据清单中；</li>
+          <li>全部站点名称、头像、头图与友链都集中在 <code>src/config/site.ts</code>，随时可以按心情调整。</li>
+        </ul>
+      </div>
+
+      <!-- Friend links -->
+      {
+        siteConfig.friends.length > 0 && (
+          <section class="mt-10 border-t border-[var(--border-subtle)] pt-8" aria-labelledby="friends-heading">
+            <div class="mb-5 flex items-baseline justify-between">
+              <h2 id="friends-heading" class="text-lg font-semibold text-[var(--text-heading)]">
+                友链
+              </h2>
+              <span class="text-xs text-[var(--text-muted)]">一些路过并喜欢的角落</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+              {siteConfig.friends.map((friend) => (
+                <a
+                  href={friend.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex items-start gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+                >
+                  <img
+                    src={friend.avatar}
+                    alt={friend.name}
+                    class="h-11 w-11 shrink-0 rounded-full border border-[var(--border-subtle)] object-cover"
+                    loading="lazy"
+                  />
+                  <div class="min-w-0">
+                    <h3 class="truncate text-sm font-semibold text-[var(--text-heading)] group-hover:text-[var(--accent)]">
+                      {friend.name}
+                    </h3>
+                    <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {friend.description}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import { siteConfig } from '../../config/site';
+import { getPublishedPosts } from '../../lib/content';
+import { buildTagCounts, formatDateISO } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = buildTagCounts(posts);
+---
+
+<BaseLayout title="标签" description="按标签检索随笔与笔记。" hasHero={true}>
+  <HeroBanner
+    variant="inner"
+    image={siteConfig.heroInnerImage}
+    title="标签"
+    subtitle={`共 ${tags.length} 个标签`}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-12 max-w-4xl px-4 sm:px-6">
+    <div class="board-surface p-6 sm:p-10">
+      <div class="mb-7 flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-6">
+        <button
+          type="button"
+          data-tag-pill="all"
+          aria-pressed="true"
+          class="tag-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors"
+        >
+          全部 ({posts.length})
+        </button>
+        {
+          tags.map((tag) => (
+            <button
+              type="button"
+              data-tag-pill={tag.name}
+              aria-pressed="false"
+              class="tag-pill rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors"
+            >
+              #{tag.name} ({tag.count})
+            </button>
+          ))
+        }
+      </div>
+
+      <ul id="tag-post-list" class="divide-y divide-[var(--border-subtle)]">
+        {
+          posts.map((post) => (
+            <li data-post-tags={JSON.stringify(post.tags)} class="py-4 first:pt-0 last:pb-0">
+              <a
+                href={`/posts/${post.slug}/`}
+                class="group flex flex-col justify-between gap-1.5 sm:flex-row sm:items-center"
+              >
+                <div class="min-w-0">
+                  <h2 class="truncate text-base font-semibold text-[var(--text-heading)] transition-colors group-hover:text-[var(--accent)]">
+                    {post.title}
+                  </h2>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-[var(--text-muted)]">
+                    {post.tags.map((t) => (
+                      <span class="rounded bg-[var(--bg-pill)] px-1.5 py-0.5">#{t}</span>
+                    ))}
+                  </div>
+                </div>
+                <time
+                  datetime={formatDateISO(post.pubDate)}
+                  class="shrink-0 text-xs tabular-nums text-[var(--text-muted)]"
+                >
+                  {formatDateISO(post.pubDate)}
+                </time>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tag-pill[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+  .tag-pill[aria-pressed="false"] {
+    background-color: var(--bg-pill);
+    color: var(--text-primary);
+  }
+  .tag-pill[aria-pressed="false"]:hover {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const pills = document.querySelectorAll<HTMLButtonElement>('[data-tag-pill]');
+  const items = document.querySelectorAll<HTMLElement>('#tag-post-list [data-post-tags]');
+  const initial = new URLSearchParams(window.location.search).get('t') || 'all';
+
+  function selectTag(tag: string, syncUrl = false) {
+    const exists = tag === 'all' || Array.from(pills).some((p) => p.dataset.tagPill === tag);
+    const active = exists ? tag : 'all';
+
+    pills.forEach((p) =>
+      p.setAttribute('aria-pressed', p.dataset.tagPill === active ? 'true' : 'false'),
+    );
+    items.forEach((li) => {
+      let tags: string[] = [];
+      try {
+        tags = JSON.parse(li.dataset.postTags || '[]');
+      } catch {}
+      li.classList.toggle('hidden', active !== 'all' && !tags.includes(active));
+    });
+
+    if (syncUrl) {
+      const next = new URL(window.location.href);
+      if (active === 'all') next.searchParams.delete('t');
+      else next.searchParams.set('t', active);
+      window.history.replaceState({}, '', next.toString());
+    }
+  }
+
+  pills.forEach((p) => {
+    p.addEventListener('click', () => selectTag(p.dataset.tagPill || 'all', true));
+  });
+
+  selectTag(initial, false);
+</script>

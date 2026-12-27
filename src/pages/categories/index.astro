@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import { siteConfig } from '../../config/site';
+import { getPublishedPosts } from '../../lib/content';
+import { buildCategoryTree, formatDateISO } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const categories = buildCategoryTree(posts);
+---
+
+<BaseLayout title="分类" description="按分类浏览随笔与笔记。" hasHero={true}>
+  <HeroBanner
+    variant="inner"
+    image={siteConfig.heroInnerImage}
+    title="分类"
+    subtitle={`共 ${categories.length} 个分类 · ${posts.length} 篇文章`}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-12 max-w-4xl px-4 sm:px-6">
+    <div class="board-surface p-6 sm:p-10">
+      <div class="mb-7 flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-6">
+        <button
+          type="button"
+          data-cat-pill="all"
+          aria-pressed="true"
+          class="cat-pill rounded-full px-4 py-1.5 text-xs font-medium transition-colors sm:text-sm"
+        >
+          全部 ({posts.length})
+        </button>
+        {
+          categories.map((cat) => (
+            <button
+              type="button"
+              data-cat-pill={cat.name}
+              aria-pressed="false"
+              class="cat-pill rounded-full px-4 py-1.5 text-xs font-medium transition-colors sm:text-sm"
+            >
+              {cat.name} ({cat.count})
+            </button>
+          ))
+        }
+      </div>
+
+      <ul id="category-post-list" class="divide-y divide-[var(--border-subtle)]">
+        {
+          posts.map((post) => (
+            <li data-post-cat={post.category} class="py-4 first:pt-0 last:pb-0">
+              <a
+                href={`/posts/${post.slug}/`}
+                class="group flex flex-col justify-between gap-1.5 sm:flex-row sm:items-center"
+              >
+                <div class="min-w-0">
+                  <h2 class="truncate text-base font-semibold text-[var(--text-heading)] transition-colors group-hover:text-[var(--accent)]">
+                    {post.title}
+                  </h2>
+                  <p class="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">
+                    {post.description}
+                  </p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2.5 text-xs text-[var(--text-muted)]">
+                  <span class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">
+                    {post.category}
+                  </span>
+                  <time datetime={formatDateISO(post.pubDate)} class="tabular-nums">
+                    {formatDateISO(post.pubDate)}
+                  </time>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-8 border-t border-[var(--border-subtle)] pt-5 text-right text-xs">
+        <a href="/tags" class="text-[var(--accent)] hover:underline">按标签浏览 →</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-pill[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+  .cat-pill[aria-pressed="false"] {
+    background-color: var(--bg-pill);
+    color: var(--text-primary);
+  }
+  .cat-pill[aria-pressed="false"]:hover {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const pills = document.querySelectorAll<HTMLButtonElement>('[data-cat-pill]');
+  const items = document.querySelectorAll<HTMLElement>('#category-post-list [data-post-cat]');
+  const initial = new URLSearchParams(window.location.search).get('c') || 'all';
+
+  function selectCat(cat: string, syncUrl = false) {
+    const exists = cat === 'all' || Array.from(pills).some((p) => p.dataset.catPill === cat);
+    const active = exists ? cat : 'all';
+
+    pills.forEach((p) =>
+      p.setAttribute('aria-pressed', p.dataset.catPill === active ? 'true' : 'false'),
+    );
+    items.forEach((li) => {
+      li.classList.toggle('hidden', active !== 'all' && li.dataset.postCat !== active);
+    });
+
+    if (syncUrl) {
+      const next = new URL(window.location.href);
+      if (active === 'all') next.searchParams.delete('c');
+      else next.searchParams.set('c', active);
+      window.history.replaceState({}, '', next.toString());
+    }
+  }
+
+  pills.forEach((p) => {
+    p.addEventListener('click', () => selectCat(p.dataset.catPill || 'all', true));
+  });
+
+  selectCat(initial, false);
+</script>
