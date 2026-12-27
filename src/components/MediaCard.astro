@@ -1,0 +1,123 @@
+---
+import { getStatusLabel, getTypeLabel, type MediaItem } from '../lib/media';
+
+export interface Props {
+  item: MediaItem;
+  compact?: boolean;
+}
+
+const { item, compact = false } = Astro.props;
+const statusLabel = getStatusLabel(item.type, item.status);
+const typeLabel = getTypeLabel(item.type);
+
+const statusStyle =
+  item.status === 'doing'
+    ? 'bg-[#4A6FA5]/90 text-white'
+    : item.status === 'done'
+      ? 'bg-slate-800/80 text-white'
+      : 'bg-amber-700/85 text-white';
+
+const stars = item.rating !== undefined ? [1, 2, 3, 4, 5] : [];
+---
+
+<article
+  id={compact ? undefined : item.id}
+  data-media-card
+  data-type={item.type}
+  data-status={item.status}
+  class:list={[
+    'group flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-all duration-200 hover:-translate-y-0.5',
+    compact ? 'p-2.5' : 'p-3',
+  ]}
+>
+  <div class="relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-[var(--bg-pill)]">
+    <img
+      src={item.cover}
+      alt={item.title}
+      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+      loading="lazy"
+      decoding="async"
+    />
+    <span
+      class:list={[
+        'absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm',
+        statusStyle,
+      ]}
+    >
+      {statusLabel}
+    </span>
+    {
+      !compact && (
+        <span class="absolute right-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/95 backdrop-blur-sm">
+          {typeLabel}
+        </span>
+      )
+    }
+  </div>
+
+  <div class="mt-2.5 flex flex-1 flex-col gap-1">
+    <h3
+      class:list={[
+        'truncate font-semibold text-[var(--text-heading)]',
+        compact ? 'text-sm' : 'text-[15px]',
+      ]}
+      title={item.title}
+    >
+      {item.title}
+    </h3>
+
+    {
+      !compact && item.originalTitle && (
+        <p class="truncate text-xs text-[var(--text-muted)]">{item.originalTitle}</p>
+      )
+    }
+
+    <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+      {
+        item.rating !== undefined ? (
+          <div class="flex items-center gap-0.5 text-amber-500" aria-label={`评分 ${item.rating} / 5`}>
+            {stars.map((n) => (
+              <svg
+                class:list={['h-3.5 w-3.5', n <= item.rating! ? 'fill-current' : 'fill-none opacity-35']}
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            ))}
+          </div>
+        ) : (
+          <span class="text-[11px] text-[var(--text-muted)]">待记录评分</span>
+        )
+      }
+
+      {
+        item.progress && (
+          <span class="rounded bg-[var(--bg-pill)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
+            {item.progress}
+          </span>
+        )
+      }
+    </div>
+
+    {
+      !compact && (
+        <>
+          <p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-primary)]/90">
+            {item.comment}
+          </p>
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-1.5 pt-2.5 text-[11px] text-[var(--text-muted)]">
+            <time datetime={item.date} class="tabular-nums">{item.date}</time>
+            <div class="flex flex-wrap gap-1">
+              {item.tags.slice(0, 2).map((tag) => (
+                <span class="rounded bg-[var(--bg-pill)] px-1.5 py-0.5">#{tag}</span>
+              ))}
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+</article>

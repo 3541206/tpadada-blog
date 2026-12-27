@@ -1,15 +1,65 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBanner from '../components/HeroBanner.astro';
+import PostCard from '../components/PostCard.astro';
+import RecentMediaStrip from '../components/RecentMediaStrip.astro';
 import { siteConfig } from '../config/site';
+import { getMediaItems, getPublishedPosts } from '../lib/content';
+import { paginateItems } from '../lib/posts';
+
+const allPosts = await getPublishedPosts();
+const mediaItems = getMediaItems();
+const { items: posts, page, totalPages } = paginateItems(allPosts, 1, siteConfig.postsPerPage);
 ---
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{siteConfig.title}</title>
-  </head>
-  <body>
-    <main>{siteConfig.title}</main>
-  </body>
-</html>
+
+<BaseLayout description={siteConfig.description} hasHero={true}>
+  <HeroBanner
+    variant="home"
+    image={siteConfig.heroHomeImage}
+    quotes={siteConfig.heroQuotes}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-14 max-w-5xl px-4 sm:-mt-16 sm:px-6">
+    <div class="board-surface p-6 sm:p-10">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-sm font-medium tracking-wider text-[var(--text-muted)]">最新随笔与笔记</h2>
+        <a
+          href="/archives"
+          class="text-xs font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+        >
+          全部归档 ({allPosts.length}) →
+        </a>
+      </div>
+
+      <div class="divide-y divide-[var(--border-subtle)]">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+
+      {
+        totalPages > 1 && (
+          <nav aria-label="文章分页" class="mt-8 flex items-center justify-center gap-2 text-sm">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => {
+              const href = num === 1 ? '/' : `/page/${num}/`;
+              return (
+                <a
+                  href={href}
+                  aria-current={num === page ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 font-medium transition-colors',
+                    num === page
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-[var(--bg-pill)] text-[var(--text-primary)] hover:text-[var(--accent)]',
+                  ]}
+                >
+                  {num}
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
+
+      <RecentMediaStrip items={mediaItems} />
+    </div>
+  </div>
+</BaseLayout>

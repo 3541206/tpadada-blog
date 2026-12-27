@@ -1,0 +1,45 @@
+---
+import { siteConfig } from '../config/site';
+
+export interface Props {
+  title: string;
+  url: string;
+  pubDate: string;
+}
+
+const { title, url, pubDate } = Astro.props;
+---
+
+<section
+  aria-label="版权声明"
+  class="relative mt-10 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 text-xs leading-relaxed text-[var(--text-muted)]"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-4 right-3 select-none font-serif text-7xl font-bold tracking-tight text-[var(--accent)] opacity-[0.07]"
+  >
+    CC
+  </span>
+
+  <div class="relative z-10 space-y-1.5">
+    <p class="text-sm font-semibold text-[var(--text-heading)]">{title}</p>
+    <p class="break-all">
+      本文链接：<a href={url} class="text-[var(--accent)] hover:underline">{url}</a>
+    </p>
+    <div class="flex flex-wrap gap-x-6 gap-y-1 pt-1">
+      <span>作者：<strong class="font-medium text-[var(--text-primary)]">{siteConfig.author}</strong></span>
+      <span>发布于：<strong class="font-medium text-[var(--text-primary)]">{pubDate}</strong></span>
+      <span>
+        许可协议：
+        <a
+          href={siteConfig.license.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-[var(--accent)] hover:underline"
+        >
+          {siteConfig.license.name}
+        </a>
+      </span>
+    </div>
+  </div>
+</section>

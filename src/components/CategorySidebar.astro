@@ -1,0 +1,72 @@
+---
+import type { CategoryNode } from '../lib/posts';
+
+export interface Props {
+  categories: CategoryNode[];
+  currentSlug: string;
+  currentCategory: string;
+}
+
+const { categories, currentSlug, currentCategory } = Astro.props;
+---
+
+<aside aria-label="文章分类导航" class="sticky top-24 hidden xl:block">
+  <div class="board-surface p-4 text-sm">
+    <div class="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+      <span class="font-semibold text-[var(--text-heading)]">分类目录</span>
+      <a href="/categories" class="text-xs text-[var(--text-muted)] hover:text-[var(--accent)]">
+        全部
+      </a>
+    </div>
+
+    <div class="space-y-2">
+      {
+        categories.map((cat) => (
+          <details open={cat.name === currentCategory} class="group">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-pill)]">
+              <span class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform group-open:rotate-90"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+                <span>{cat.name}</span>
+              </span>
+              <span class="rounded-full bg-[var(--bg-pill)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
+                {cat.count}
+              </span>
+            </summary>
+
+            <ul class="mt-1 space-y-0.5 pl-4">
+              {cat.posts.map((post) => {
+                const isCurrent = post.slug === currentSlug;
+                return (
+                  <li>
+                    <a
+                      href={`/posts/${post.slug}/`}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      class:list={[
+                        'block truncate rounded-md px-2 py-1 text-xs transition-colors',
+                        isCurrent
+                          ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                          : 'text-[var(--text-muted)] hover:bg-[var(--bg-pill)] hover:text-[var(--text-heading)]',
+                      ]}
+                      title={post.title}
+                    >
+                      {post.title}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</aside>

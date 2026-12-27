@@ -1,0 +1,114 @@
+---
+import type { MediaItem } from '../lib/media';
+import MediaCard from './MediaCard.astro';
+
+export interface Props {
+  items: MediaItem[];
+}
+
+const { items } = Astro.props;
+const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<section class="mt-8 border-t border-[var(--border-subtle)] pt-8" aria-labelledby="recent-media-heading">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <h2 id="recent-media-heading" class="text-lg font-semibold text-[var(--text-heading)]">
+        近期书影 · 追番
+      </h2>
+      <a
+        href="/media"
+        class="text-xs font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+      >
+        查看全部 →
+      </a>
+    </div>
+
+    <div class="flex items-center gap-1 rounded-full bg-[var(--bg-pill)] p-1 text-xs" role="tablist" aria-label="近期书影筛选">
+      <button
+        type="button"
+        data-strip-tab="all"
+        aria-selected="true"
+        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
+      >
+        全部
+      </button>
+      <button
+        type="button"
+        data-strip-tab="anime"
+        aria-selected="false"
+        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
+      >
+        追番
+      </button>
+      <button
+        type="button"
+        data-strip-tab="book-movie"
+        aria-selected="false"
+        class="strip-tab rounded-full px-3 py-1 font-medium transition-colors"
+      >
+        书影
+      </button>
+    </div>
+  </div>
+
+  <div id="recent-media-grid" class="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+    {
+      sorted.map((item, idx) => (
+        <div
+          data-strip-item
+          data-type={item.type}
+          class:list={[idx >= 4 && 'hidden']}
+        >
+          <MediaCard item={item} compact={true} />
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .strip-tab[aria-selected="true"] {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+  .strip-tab[aria-selected="false"] {
+    color: var(--text-muted);
+  }
+  .strip-tab[aria-selected="false"]:hover {
+    color: var(--text-heading);
+  }
+</style>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-strip-tab]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-strip-item]');
+
+  function applyStripFilter(filter: string) {
+    let shown = 0;
+    cards.forEach((card) => {
+      const type = card.dataset.type || '';
+      const matches =
+        filter === 'all' ||
+        (filter === 'anime' && type === 'anime') ||
+        (filter === 'book-movie' && (type === 'book' || type === 'movie'));
+
+      if (matches && shown < 4) {
+        card.classList.remove('hidden');
+        shown++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    tabs.forEach((tab) => {
+      tab.setAttribute('aria-selected', tab.dataset.stripTab === filter ? 'true' : 'false');
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      applyStripFilter(tab.dataset.stripTab || 'all');
+    });
+  });
+</script>

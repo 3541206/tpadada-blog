@@ -1,0 +1,59 @@
+---
+import { formatDateISO, type PostEntry } from '../lib/posts';
+
+export interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const dateStr = formatDateISO(post.pubDate);
+const postUrl = `/posts/${post.slug}/`;
+---
+
+<article class="group py-6 first:pt-0 last:pb-0">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+    <a
+      href={postUrl}
+      class="block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] sm:w-56 md:w-64"
+    >
+      <img
+        src={post.cover}
+        alt={post.title}
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+
+    <div class="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
+      <div>
+        <h2 class="text-lg font-semibold leading-snug text-[var(--text-heading)] transition-colors group-hover:text-[var(--accent)] sm:text-[19px]">
+          <a href={postUrl} class="block">{post.title}</a>
+        </h2>
+        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
+          {post.description}
+        </p>
+      </div>
+
+      <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--text-muted)]">
+        <time datetime={dateStr} class="tabular-nums">{dateStr}</time>
+        <a
+          href={`/categories/?c=${encodeURIComponent(post.category)}`}
+          class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)] transition-opacity hover:opacity-85"
+        >
+          {post.category}
+        </a>
+        {
+          post.tags.slice(0, 3).map((tag) => (
+            <a
+              href={`/tags/?t=${encodeURIComponent(tag)}`}
+              class="rounded-md bg-[var(--bg-pill)] px-2 py-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-heading)]"
+            >
+              #{tag}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</article>

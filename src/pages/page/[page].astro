@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import PostCard from '../../components/PostCard.astro';
+import { siteConfig } from '../../config/site';
+import { getPublishedPosts } from '../../lib/content';
+import { paginateItems } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts();
+  const totalPages = Math.max(1, Math.ceil(allPosts.length / siteConfig.postsPerPage));
+  if (totalPages <= 1) return [];
+
+  return Array.from({ length: totalPages - 1 }, (_, idx) => {
+    const pageNum = idx + 2;
+    return {
+      params: { page: String(pageNum) },
+      props: { pageNum },
+    };
+  });
+}
+
+const { pageNum } = Astro.props;
+const allPosts = await getPublishedPosts();
+const { items: posts, page, totalPages } = paginateItems(
+  allPosts,
+  pageNum,
+  siteConfig.postsPerPage,
+);
+---
+
+<BaseLayout title={`第 ${page} 页`} hasHero={true}>
+  <HeroBanner
+    variant="inner"
+    image={siteConfig.heroInnerImage}
+    title="随笔与笔记"
+    subtitle={`第 ${page} / ${totalPages} 页`}
+  />
+
+  <div id="board" class="relative z-10 mx-auto -mt-12 max-w-5xl px-4 sm:px-6">
+    <div class="board-surface p-6 sm:p-10">
+      <div class="divide-y divide-[var(--border-subtle)]">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+
+      <nav aria-label="文章分页" class="mt-8 flex items-center justify-center gap-2 text-sm">
+        {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => {
+          const href = num === 1 ? '/' : `/page/${num}/`;
+          return (
+            <a
+              href={href}
+              aria-current={num === page ? 'page' : undefined}
+              class:list={[
+                'inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 font-medium transition-colors',
+                num === page
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'bg-[var(--bg-pill)] text-[var(--text-primary)] hover:text-[var(--accent)]',
+              ]}
+            >
+              {num}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,191 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroBanner from '../../components/HeroBanner.astro';
+import CategorySidebar from '../../components/CategorySidebar.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import CopyrightCard from '../../components/CopyrightCard.astro';
+import GiscusSlot from '../../components/GiscusSlot.astro';
+import { siteConfig } from '../../config/site';
+import { getPublishedPostEntries } from '../../lib/content';
+import {
+  buildCategoryTree,
+  estimateReadingTime,
+  formatDateISO,
+  getAdjacentPosts,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedPostEntries();
+  return entries.map((item) => ({
+    params: { slug: item.post.slug },
+    props: {
+      entry: item.entry,
+      post: item.post,
+    },
+  }));
+}
+
+const { entry, post } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allEntries = await getPublishedPostEntries();
+const allPosts = allEntries.map((item) => item.post);
+const categoryTree = buildCategoryTree(allPosts);
+const { prev, next } = getAdjacentPosts(allPosts, post.slug);
+const { words, minutes } = estimateReadingTime(post.body);
+
+const pubDateStr = formatDateISO(post.pubDate);
+const updatedDateStr = post.updatedDate ? formatDateISO(post.updatedDate) : null;
+const fullUrl = new URL(`/posts/${post.slug}/`, Astro.site ?? siteConfig.siteUrl).toString();
+const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout title={post.title} description={post.description} hasHero={true}>
+  <HeroBanner
+    variant="inner"
+    image={post.cover || siteConfig.heroInnerImage}
+    title={post.title}
+  >
+    <div
+      slot="meta"
+      class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-white/90 sm:text-sm"
+    >
+      <time datetime={pubDateStr}>{pubDateStr}</time>
+      <span>·</span>
+      <a
+        href={`/categories/?c=${encodeURIComponent(post.category)}`}
+        class="underline decoration-white/40 underline-offset-4 hover:decoration-white"
+      >
+        {post.category}
+      </a>
+      <span>·</span>
+      <span>约 {words} 字</span>
+      <span>·</span>
+      <span>阅读约 {minutes} 分钟</span>
+    </div>
+  </HeroBanner>
+
+  <div
+    id="board"
+    class="relative z-10 mx-auto -mt-10 grid max-w-[1340px] grid-cols-1 items-start gap-6 px-4 sm:px-6 xl:grid-cols-[230px_minmax(0,1fr)_230px]"
+  >
+    <CategorySidebar
+      categories={categoryTree}
+      currentSlug={post.slug}
+      currentCategory={post.category}
+    />
+
+    <div class="board-surface min-w-0 p-6 sm:p-10">
+      {
+        updatedDateStr && (
+          <div class="mb-6 rounded-r-xl border-l-3 border-[var(--accent)] bg-[var(--bg-callout)] px-4 py-3 text-xs text-[var(--text-primary)] sm:text-sm">
+            本文最后更新于 <strong class="font-medium">{updatedDateStr}</strong>
+          </div>
+        )
+      }
+
+      <article class="prose-quiet mx-auto" id="post-article">
+        <Content />
+      </article>
+
+      {
+        post.tags.length > 0 && (
+          <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs">
+            <span class="text-[var(--text-muted)]">标签：</span>
+            {post.tags.map((tag) => (
+              <a
+                href={`/tags/?t=${encodeURIComponent(tag)}`}
+                class="rounded-full bg-[var(--bg-pill)] px-3 py-1 text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <CopyrightCard title={post.title} url={fullUrl} pubDate={pubDateStr} />
+
+      <nav
+        aria-label="上下篇文章导航"
+        class="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--border-subtle)] pt-6 sm:grid-cols-2"
+      >
+        {
+          prev ? (
+            <a
+              href={`/posts/${prev.slug}/`}
+              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 transition-colors hover:border-[var(--accent)]"
+            >
+              <span class="block text-xs text-[var(--text-muted)]">← 上一篇</span>
+              <span class="mt-1 block truncate text-sm font-medium text-[var(--text-heading)] group-hover:text-[var(--accent)]">
+                {prev.title}
+              </span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+        {
+          next && (
+            <a
+              href={`/posts/${next.slug}/`}
+              class="group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-left transition-colors hover:border-[var(--accent)] sm:text-right"
+            >
+              <span class="block text-xs text-[var(--text-muted)]">下一篇 →</span>
+              <span class="mt-1 block truncate text-sm font-medium text-[var(--text-heading)] group-hover:text-[var(--accent)]">
+                {next.title}
+              </span>
+            </a>
+          )
+        }
+      </nav>
+
+      <GiscusSlot />
+    </div>
+
+    {hasToc ? <TableOfContents headings={headings} /> : <div class="hidden xl:block" aria-hidden="true" />}
+  </div>
+</BaseLayout>
+
+<script>
+  // Enhance Shiki code blocks with language badge and copy button
+  const article = document.getElementById('post-article');
+  article?.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+    if (pre.parentElement?.classList.contains('code-wrapper')) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-wrapper';
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const lang = (pre.dataset.language || 'code').toUpperCase();
+    const toolbar = document.createElement('div');
+    toolbar.className =
+      'absolute inset-x-0 top-0 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 px-3 py-1 text-[11px] text-[var(--text-muted)]';
+
+    const label = document.createElement('span');
+    label.className = 'font-mono tracking-wider';
+    label.textContent = lang;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className =
+      'rounded px-2 py-0.5 font-medium transition-colors hover:bg-[var(--bg-pill)] hover:text-[var(--text-heading)]';
+    btn.textContent = '复制';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent || '');
+        btn.textContent = '已复制';
+        window.setTimeout(() => {
+          btn.textContent = '复制';
+        }, 1600);
+      } catch {
+        btn.textContent = '复制失败';
+      }
+    });
+
+    toolbar.appendChild(label);
+    toolbar.appendChild(btn);
+    wrapper.appendChild(toolbar);
+  });
+</script>
