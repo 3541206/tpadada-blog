@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://tpadada.workers.dev',
+  site: 'https://tpadada.tpadada.workers.dev',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],

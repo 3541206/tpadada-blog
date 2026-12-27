@@ -57,7 +57,7 @@ export const siteConfig: SiteConfig = {
   author: 'tpa_dada',
   signature: '在缓慢的日子里，留一点空白给文字、番剧和书影。',
   location: '此时此地',
-  siteUrl: 'https://tpadada.workers.dev',
+  siteUrl: 'https://tpadada.tpadada.workers.dev',
   heroHomeImage: '/images/hero-home.svg',
   heroInnerImage: '/images/hero-inner.svg',
   avatar: '/images/avatar.svg',
